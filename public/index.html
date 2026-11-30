@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Double Check — AI Legal Document Summariser</title>
+  <title>Double Check - AI Legal Document Summariser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -28,294 +28,310 @@
 
     .apple-card {
       background: #ffffff;
-      border-radius: 18px;
+      border-radius: 20px;
       border: 1px solid rgba(0, 0, 0, 0.06);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      transition: transform 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.25s ease;
+      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), box-shadow 0.2s ease;
+    }
+
+    .apple-card:hover {
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
     }
 
     .apple-card-soft {
       background: #fafafa;
       border-radius: 16px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.05);
     }
 
     .apple-btn-primary {
-      background: #1d1d1f;
+      background: #000000;
       color: #ffffff;
-      font-weight: 500;
-      border-radius: 9999px;
-      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.2s ease;
+      border-radius: 980px;
+      transition: transform 0.15s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.15s ease;
       cursor: pointer;
     }
 
     .apple-btn-primary:hover {
-      background: #000000;
-      transform: scale(1.015);
+      background: #1d1d1f;
+      transform: scale(1.01);
     }
 
     .apple-btn-secondary {
       background: rgba(0, 0, 0, 0.05);
       color: #1d1d1f;
-      font-weight: 500;
-      border-radius: 9999px;
-      transition: transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.2s ease;
+      border-radius: 980px;
+      transition: transform 0.15s cubic-bezier(0.25, 0.1, 0.25, 1), background-color 0.15s ease;
       cursor: pointer;
     }
 
     .apple-btn-secondary:hover {
       background: rgba(0, 0, 0, 0.09);
-      transform: scale(1.015);
+      transform: scale(1.01);
     }
 
     .top-anchor {
-      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
       -webkit-backdrop-filter: blur(16px);
-      background-color: rgba(245, 245, 247, 0.82);
+      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.82);
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .animate-fade-in {
-      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-black selection:text-white">
 
-  <!-- AUTHENTICATION MODAL -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-    <div class="apple-card w-full max-w-md p-6 sm:p-8 relative animate-fade-in">
-      <div class="flex items-center justify-between mb-5">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Double Check Account</p>
-          <h2 id="modal-title" class="text-2xl apple-heading text-gray-900">Sign In</h2>
+  <!-- TOP NAVIGATION -->
+  <header class="top-anchor px-4 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="nav-brand" type="button" class="text-lg font-semibold tracking-tight text-gray-900 cursor-pointer">
+        Double Check
+      </button>
+
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <div id="nav-logged-out" class="flex items-center gap-2">
+          <button id="nav-login-btn" type="button" class="apple-btn-secondary px-4 py-1.5 text-sm font-medium">
+            Sign In
+          </button>
+          <button id="nav-signup-btn" type="button" class="apple-btn-primary px-4 py-1.5 text-sm font-medium">
+            Get Started
+          </button>
         </div>
-        <button id="modal-close-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-semibold cursor-pointer">
+
+        <div id="nav-logged-in" class="hidden items-center gap-2 sm:gap-3">
+          <span id="nav-account-email" class="hidden md:inline text-xs text-gray-500"></span>
+          <button id="nav-workspace-btn" type="button" class="apple-btn-secondary px-3.5 py-1.5 text-sm font-medium">
+            Workspace
+          </button>
+          <button id="nav-account-btn" type="button" class="apple-btn-secondary px-3.5 py-1.5 text-sm font-medium">
+            Account
+          </button>
+          <button id="nav-logout-btn" type="button" class="apple-btn-primary px-3.5 py-1.5 text-sm font-medium">
+            Sign Out
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- AUTH MODAL (SIGN IN / SIGN UP / RESET PASSWORD) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div class="apple-card w-full max-w-md p-6 sm:p-7 animate-fade-in relative">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Double Check Account</p>
+          <h2 id="modal-title" class="text-xl font-semibold text-gray-900 mt-0.5">Sign In</h2>
+        </div>
+        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 text-sm cursor-pointer">
           ✕
         </button>
       </div>
 
-      <!-- AUTH MODE TABS -->
-      <div id="auth-tabs-container" class="flex bg-gray-100 p-1 rounded-xl mb-5">
-        <button id="tab-login" type="button" class="flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-white text-black shadow-sm cursor-pointer">
+      <!-- AUTH TABS -->
+      <div id="auth-tab-container" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-gray-100 mb-4">
+        <button id="tab-login" type="button" class="py-1.5 rounded-lg text-sm font-medium bg-white text-gray-900 shadow-xs transition cursor-pointer">
           Sign In
         </button>
-        <button id="tab-signup" type="button" class="flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-600 hover:text-black cursor-pointer">
+        <button id="tab-signup" type="button" class="py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer">
           Create Account
         </button>
       </div>
 
-      <!-- INLINE STATUS MESSAGE BANNER -->
+      <!-- MODAL STATUS BANNER -->
       <div id="modal-msg-banner" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border"></div>
 
       <!-- SIGN IN FORM -->
-      <form id="form-login" class="flex flex-col gap-4">
+      <form id="form-login" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email Address</label>
-          <input id="login-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+          <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+            Email Address
+          </label>
+          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Password</label>
+          <div class="flex items-center justify-between mb-1">
+            <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              Password
+            </label>
+            <button id="forgot-password-link" type="button" class="text-xs text-gray-500 hover:text-black underline cursor-pointer">
+              Forgot password?
+            </button>
+          </div>
           <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
         </div>
-        <div class="flex items-center justify-between text-xs">
-          <button id="forgot-password-link" type="button" class="text-gray-600 hover:text-black underline cursor-pointer">
-            Forgot password?
-          </button>
-        </div>
-        <button id="login-submit-btn" type="submit" class="apple-btn-primary w-full py-3 text-sm font-medium mt-1">
+
+        <button id="login-submit-btn" type="submit" class="apple-btn-primary w-full py-2.5 text-sm font-medium">
           Sign In
         </button>
       </form>
 
       <!-- SIGN UP FORM -->
-      <form id="form-signup" class="flex flex-col gap-4" style="display: none;">
+      <form id="form-signup" class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email Address</label>
-          <input id="signup-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+          <label for="signup-email" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+            Email Address
+          </label>
+          <input id="signup-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Password</label>
-          <input id="signup-password" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+          <label for="signup-password" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+            Password (At Least 6 Characters)
+          </label>
+          <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
         </div>
-        <label class="flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer">
-          <input id="signup-terms-checkbox" type="checkbox" class="mt-0.5 rounded border-gray-300" />
-          <span>I agree to the Terms of Service &amp; Privacy Policy.</span>
+
+        <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
+          <input id="signup-terms-checkbox" type="checkbox" required class="mt-0.5 rounded border-gray-300" />
+          <span>I agree to use Double Check for informational contract summaries and accept the Terms of Service.</span>
         </label>
-        <button id="signup-submit-btn" type="submit" class="apple-btn-primary w-full py-3 text-sm font-medium mt-1">
+
+        <button id="signup-submit-btn" type="submit" class="apple-btn-primary w-full py-2.5 text-sm font-medium">
           Create Account
         </button>
       </form>
 
-      <!-- FORGOT PASSWORD + RESET CODE FLOW (IN THE SAME WINDOW) -->
-      <div id="form-forgot" class="flex flex-col gap-4" style="display: none;">
-        <!-- Step 1: Request reset code -->
-        <form id="forgot-request-form" class="flex flex-col gap-4">
-          <p class="text-xs text-gray-500 leading-relaxed">
-            Enter your account email to receive a reset code. You will enter the code and your new password right here in this window.
-          </p>
+      <!-- FORGOT PASSWORD / RESET FLOW -->
+      <div id="form-forgot" class="hidden space-y-4">
+        <p class="text-xs text-gray-600 leading-relaxed">
+          Enter your account email to receive a reset code. Enter the code and your new password right here in this window.
+        </p>
+
+        <form id="forgot-request-form" class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email Address</label>
-            <input id="forgot-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+            <label for="forgot-email" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+              Email Address
+            </label>
+            <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
           </div>
-          <button id="forgot-submit-btn" type="submit" class="apple-btn-primary w-full py-3 text-sm font-medium">
+
+          <button id="forgot-submit-btn" type="submit" class="apple-btn-primary w-full py-2.5 text-sm font-medium">
             Send Reset Code
           </button>
         </form>
 
-        <!-- Step 2: Enter reset code + New Password in the same modal -->
-        <form id="otp-reset-form" class="hidden flex flex-col gap-4 pt-2 border-t border-gray-100">
+        <div id="forgot-code-step" class="hidden space-y-3 pt-2 border-t border-gray-200">
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Reset Code</label>
-            <input id="reset-otp-code" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required placeholder="12345678" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-center text-lg font-semibold tracking-[0.25em] focus:outline-none focus:border-black" />
+            <label for="reset-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+              Reset Code
+            </label>
+            <input id="reset-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter reset code" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-center text-lg font-mono tracking-widest focus:outline-none focus:border-black" />
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">New Password</label>
-            <input id="reset-new-password" type="password" required minlength="6" placeholder="Enter a new password" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+            <label for="reset-new-password" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+              New Password
+            </label>
+            <input id="reset-new-password" type="password" minlength="6" placeholder="Enter a new password" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
           </div>
-          <button id="verify-otp-submit-btn" type="submit" class="apple-btn-primary w-full py-3 text-sm font-medium">
+
+          <button id="verify-otp-submit-btn" type="button" class="apple-btn-primary w-full py-2.5 text-sm font-medium">
             Verify Code &amp; Update Password
           </button>
-        </form>
+        </div>
 
-        <button id="back-to-login-btn" type="button" class="text-xs text-gray-500 hover:text-black text-center cursor-pointer">
+        <button id="back-to-login-btn" type="button" class="w-full py-1.5 text-xs font-medium text-gray-500 hover:text-black cursor-pointer">
           ← Back to Sign In
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TOP NAVIGATION -->
-  <header class="top-anchor sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div id="nav-logo" class="flex items-center gap-2.5 cursor-pointer">
-        <span class="text-lg apple-heading tracking-tight text-gray-900">Double Check</span>
-      </div>
-
-      <div id="nav-logged-out" class="flex items-center gap-2.5">
-        <button id="nav-login-btn" type="button" class="px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:text-black cursor-pointer">
-          Sign In
-        </button>
-        <button id="nav-signup-btn" type="button" class="apple-btn-primary px-4 py-2 text-xs sm:text-sm font-medium">
-          Get Started
-        </button>
-      </div>
-
-      <div id="nav-logged-in" class="hidden items-center gap-2.5">
-        <button id="nav-workspace-btn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:text-black cursor-pointer">
-          Workspace
-        </button>
-        <button id="nav-account-btn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-gray-700 hover:text-black cursor-pointer">
-          Account
-        </button>
-        <button id="nav-logout-btn" type="button" class="apple-btn-secondary px-4 py-2 text-xs sm:text-sm font-medium">
-          Sign Out
-        </button>
-      </div>
-    </div>
-  </header>
-
   <!-- MAIN CONTENT -->
-  <main class="flex-1">
-    <!-- WELCOME VIEW -->
-    <section id="view-welcome" class="max-w-5xl mx-auto px-4 sm:px-6 pt-14 pb-16">
-      <div class="text-center max-w-2xl mx-auto mb-14 animate-fade-in">
-        <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-3">AI Legal Contract Clarity</p>
-        <h1 class="text-4xl sm:text-5xl apple-heading text-gray-900 leading-tight mb-4">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+    <!-- LANDING HERO -->
+    <section id="view-landing" class="space-y-12 animate-fade-in">
+      <div class="text-center max-w-2xl mx-auto space-y-4">
+        <h1 class="apple-heading text-3xl sm:text-5xl text-gray-900">
           Understand Any Legal Contract in Seconds.
         </h1>
-        <p class="text-base sm:text-lg apple-body leading-relaxed mb-7">
-          Paste terms, agreements, or contracts to get plain-English breakdowns, obligations, and potential risks before you sign.
+        <p class="apple-body text-base sm:text-lg leading-relaxed">
+          Paste terms, agreements, or contracts to get plain-English takeaways, key obligations, and potential risks before you sign.
         </p>
-        <div class="flex items-center justify-center gap-3">
-          <button id="hero-get-started-btn" type="button" class="apple-btn-primary px-6 py-3 text-sm font-medium">
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button id="hero-get-started-btn" type="button" class="apple-btn-primary px-6 py-2.5 text-sm font-medium">
             Get Started Free
           </button>
-          <button id="hero-signin-btn" type="button" class="apple-btn-secondary px-6 py-3 text-sm font-medium">
-            Sign In
+          <button id="hero-open-workspace-btn" type="button" class="apple-btn-secondary px-6 py-2.5 text-sm font-medium">
+            Open Workspace
           </button>
         </div>
       </div>
 
       <!-- PRICING SECTION -->
-      <div id="pricing-section" class="mb-12">
-        <div class="text-center mb-8">
-          <h2 class="text-2xl sm:text-3xl apple-heading text-gray-900">Transparent Plans &amp; Features</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div class="apple-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Starter</p>
+            <div class="text-3xl font-semibold text-gray-900">Free</div>
+            <p class="text-sm text-gray-600">Plain-English contract summaries for everyday agreements.</p>
+            <ul class="space-y-2 text-sm text-gray-600 pt-2">
+              <li>• Plain-English Contract Summaries</li>
+              <li>• Key Obligations &amp; Highlights</li>
+              <li>• Instant Web Workspace</li>
+            </ul>
+          </div>
+          <button id="pricing-free-btn" type="button" class="apple-btn-secondary w-full py-2.5 text-sm font-medium">
+            Start Free
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="apple-card p-6 flex flex-col justify-between">
-            <div>
-              <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">Starter</p>
-              <div class="text-3xl apple-heading text-gray-900 mb-4">Free</div>
-              <ul class="space-y-2.5 text-sm text-gray-600 mb-6">
-                <li>• Plain-English Contract Summaries</li>
-                <li>• Key Obligations &amp; Highlights</li>
-                <li>• Instant Web Workspace</li>
-              </ul>
-            </div>
-            <button type="button" class="pricing-signup-btn apple-btn-secondary w-full py-2.5 text-sm font-medium">
-              Start Free
-            </button>
+        <div class="apple-card p-6 sm:p-8 flex flex-col justify-between space-y-6 border-black/15">
+          <div class="space-y-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Pro</p>
+            <div class="text-3xl font-semibold text-gray-900">£9 <span class="text-sm font-normal text-gray-500">/ month</span></div>
+            <p class="text-sm text-gray-600">Deeper clause breakdowns and structured review notes.</p>
+            <ul class="space-y-2 text-sm text-gray-600 pt-2">
+              <li>• Everything in Starter</li>
+              <li>• Detailed Risk &amp; Clause Analysis</li>
+              <li>• Priority Processing</li>
+            </ul>
           </div>
-
-          <div class="apple-card p-6 flex flex-col justify-between border-black/20">
-            <div>
-              <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">Pro</p>
-              <div class="text-3xl apple-heading text-gray-900 mb-4">£29 <span class="text-sm font-normal text-gray-500">/ month</span></div>
-              <ul class="space-y-2.5 text-sm text-gray-600 mb-6">
-                <li>• Unlimited Contract Reviews</li>
-                <li>• Detailed Risk &amp; Clause Analysis</li>
-                <li>• Priority Processing</li>
-              </ul>
-            </div>
-            <button type="button" class="pricing-signup-btn apple-btn-primary w-full py-2.5 text-sm font-medium">
-              Choose Pro
-            </button>
-          </div>
-
-          <div class="apple-card p-6 flex flex-col justify-between">
-            <div>
-              <p class="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">Team</p>
-              <div class="text-3xl apple-heading text-gray-900 mb-4">£199 <span class="text-sm font-normal text-gray-500">/ month</span></div>
-              <ul class="space-y-2.5 text-sm text-gray-600 mb-6">
-                <li>• Multi-Seat Team Access</li>
-                <li>• Standardised Contract Playbooks</li>
-                <li>• Dedicated Support</li>
-              </ul>
-            </div>
-            <button type="button" class="pricing-signup-btn apple-btn-secondary w-full py-2.5 text-sm font-medium">
-              Contact &amp; Start
-            </button>
-          </div>
+          <button id="pricing-pro-btn" type="button" class="apple-btn-primary w-full py-2.5 text-sm font-medium">
+            Choose Pro
+          </button>
         </div>
-      </div>
-
-      <!-- DISCLAIMER -->
-      <div class="apple-card-soft p-4 text-center text-xs text-gray-500">
-        Disclaimer: Double Check provides AI-generated contract summaries for informational purposes only and does not constitute professional legal advice.
       </div>
     </section>
 
     <!-- WORKSPACE VIEW -->
-    <section id="view-workspace" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-16">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl apple-heading text-gray-900">Summarise Any Legal Document</h2>
-        <p class="text-sm apple-body mt-1">Paste your contract text below for an executive breakdown.</p>
-      </div>
+    <section id="view-workspace" class="hidden space-y-6 animate-fade-in">
+      <div class="apple-card p-6 sm:p-8 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold text-gray-900">Contract Summariser</h2>
+            <p class="text-sm text-gray-500">Paste contract or agreement text below to generate a plain-English breakdown.</p>
+          </div>
+        </div>
 
-      <div class="apple-card p-6">
-        <label for="legal-text-input" class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-          Contract or Agreement Text
-        </label>
-        <textarea id="legal-text-input" rows="10" placeholder="Paste agreement or contract terms here..." class="w-full p-4 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-black mb-4"></textarea>
+        <div>
+          <label for="legal-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+            Contract or Agreement Text
+          </label>
+          <textarea id="legal-text-input" rows="10" placeholder="Paste agreement or contract terms here..." class="w-full p-4 rounded-2xl border border-gray-300 text-sm leading-relaxed focus:outline-none focus:border-black"></textarea>
+        </div>
+
         <div class="flex justify-end">
-          <button id="summarise-btn" type="button" class="apple-btn-primary px-6 py-3 text-sm font-medium">
+          <button id="summarise-btn" type="button" class="apple-btn-primary px-6 py-2.5 text-sm font-medium">
             Summarise Contract
           </button>
         </div>
@@ -323,229 +339,182 @@
     </section>
 
     <!-- LOADING VIEW -->
-    <section id="view-loading" class="hidden max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-20 text-center">
-      <div class="apple-card p-10">
+    <section id="view-loading" class="hidden animate-fade-in">
+      <div class="apple-card p-10 text-center space-y-3">
         <p class="text-base font-medium text-gray-900">Analysing contract clauses with AI...</p>
+        <p class="text-sm text-gray-500">This usually takes just a few seconds.</p>
       </div>
     </section>
 
     <!-- RESULTS VIEW -->
-    <section id="view-results" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-16">
-      <div class="flex items-center justify-between mb-6">
-        <h2 id="doc-title-heading" class="text-2xl apple-heading text-gray-900">Contract Breakdown</h2>
-        <button id="back-to-workspace-btn" type="button" class="apple-btn-secondary px-4 py-2 text-xs sm:text-sm font-medium">
-          Analyse Another
-        </button>
-      </div>
-
-      <div class="apple-card p-6">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">Executive Summary</h3>
-        <div id="summary-text" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line"></div>
+    <section id="view-results" class="hidden space-y-6 animate-fade-in">
+      <div class="apple-card p-6 sm:p-8 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="doc-title-heading" class="text-2xl font-semibold text-gray-900">Contract Summary</h2>
+          <button id="back-to-workspace-btn" type="button" class="apple-btn-secondary px-4 py-2 text-sm font-medium">
+            New Summary
+          </button>
+        </div>
+        <div id="summary-text" class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap"></div>
       </div>
     </section>
 
     <!-- ACCOUNT VIEW -->
-    <section id="view-account" class="hidden max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-16">
-      <div class="mb-6">
-        <h2 class="text-2xl sm:text-3xl apple-heading text-gray-900">Account</h2>
-      </div>
-
-      <div class="apple-card p-6 space-y-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Registered Email</p>
-          <p id="account-user-email" class="text-sm font-medium text-gray-900 mt-1">—</p>
+    <section id="view-account" class="hidden space-y-6 animate-fade-in max-w-xl mx-auto">
+      <div class="apple-card p-6 sm:p-8 space-y-4">
+        <h2 class="text-xl font-semibold text-gray-900">Account</h2>
+        <div class="apple-card-soft p-4 space-y-1">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Registered Email</p>
+          <p id="account-user-email" class="text-sm font-medium text-gray-900">—</p>
         </div>
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Current Plan</p>
-          <p class="text-sm font-medium text-gray-900 mt-1">Starter Free Trial</p>
+        <div class="apple-card-soft p-4 space-y-1">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Current Plan</p>
+          <p id="account-plan-status" class="text-sm font-medium text-gray-900">Free</p>
         </div>
-        <div class="pt-2">
-          <button id="back-home-btn" type="button" class="apple-btn-secondary px-4 py-2 text-xs sm:text-sm font-medium">
-            Back to Workspace
-          </button>
-        </div>
+        <button id="account-back-btn" type="button" class="apple-btn-secondary px-4 py-2 text-sm font-medium">
+          Back to Workspace
+        </button>
       </div>
     </section>
+
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-black/5 py-6 text-center text-xs text-gray-500">
-    © 2026 Double Check LLC. All rights reserved.
+  <!-- DISCLAIMER FOOTER -->
+  <footer class="border-t border-black/5 py-6 px-4 text-center text-xs text-gray-500">
+    Disclaimer: Double Check provides AI-generated contract summaries for informational purposes only and does not constitute legal advice.
   </footer>
 
-  <!-- SCRIPT ENGINE -->
   <script>
     let supabaseClient = null;
-
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
         supabaseClient = window.supabase.createClient(
           'https://jxdnesvlwvmdbfwjzfga.supabase.co',
-          'sb_publishable_tIcVp18oqf3T4FAfWB08_w_m2vR4uuz'
+          'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr'
         );
         window.supabaseClient = supabaseClient;
       }
     } catch (err) {
-      console.log('Supabase init notice:', err);
+      console.error('Supabase init error:', err);
     }
 
     let currentUser = null;
     let pendingResetEmail = '';
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      if (supabaseClient) {
-        try {
-          const { data } = await supabaseClient.auth.getSession();
-          if (data && data.session && data.session.user) {
-            currentUser = data.session.user;
-            updateAccountUI(currentUser);
-            switchView('workspace');
-          }
-        } catch (err) {
-          console.error('Session check error:', err);
+    function showView(viewName) {
+      const views = ['landing', 'workspace', 'loading', 'results', 'account'];
+      views.forEach((name) => {
+        const el = document.getElementById(`view-${name}`);
+        if (el) {
+          el.classList.toggle('hidden', name !== viewName);
         }
-
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          if (event === 'SIGNED_IN' && session && session.user) {
-            currentUser = session.user;
-            updateAccountUI(currentUser);
-          } else if (event === 'SIGNED_OUT') {
-            currentUser = null;
-            updateAccountUI(null);
-          }
-        });
-      }
-
-      updateAccountUI(currentUser);
-
-      document.getElementById('nav-logo')?.addEventListener('click', () => switchView('welcome'));
-      document.getElementById('nav-login-btn')?.addEventListener('click', () => openAuthModal('login'));
-      document.getElementById('nav-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
-      document.getElementById('nav-workspace-btn')?.addEventListener('click', () => switchView('workspace'));
-      document.getElementById('nav-account-btn')?.addEventListener('click', () => switchView('account'));
-      document.getElementById('nav-logout-btn')?.addEventListener('click', handleSignOut);
-      document.getElementById('back-home-btn')?.addEventListener('click', () => switchView('workspace'));
-      document.getElementById('back-to-workspace-btn')?.addEventListener('click', () => switchView('workspace'));
-
-      document.querySelectorAll('.pricing-signup-btn').forEach((btn) => {
-        btn.addEventListener('click', () => openAuthModal('signup'));
       });
-
-      document.getElementById('hero-get-started-btn')?.addEventListener('click', () => openAuthModal('signup'));
-      document.getElementById('hero-signin-btn')?.addEventListener('click', () => openAuthModal('login'));
-
-      document.getElementById('modal-close-btn')?.addEventListener('click', closeAuthModal);
-      document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
-      document.getElementById('tab-signup')?.addEventListener('click', () => switchAuthTab('signup'));
-      document.getElementById('forgot-password-link')?.addEventListener('click', () => switchAuthTab('forgot'));
-      document.getElementById('back-to-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
-
-      document.getElementById('forgot-request-form')?.addEventListener('submit', handleForgotSubmit);
-      document.getElementById('otp-reset-form')?.addEventListener('submit', handleVerifyOtpAndUpdatePassword);
-      document.getElementById('form-signup')?.addEventListener('submit', handleSignUpSubmit);
-      document.getElementById('form-login')?.addEventListener('submit', handleLoginSubmit);
-      document.getElementById('summarise-btn')?.addEventListener('click', handleSummarise);
-    });
-
-    function showModalMsg(msg, isError = true) {
-      const banner = document.getElementById('modal-msg-banner');
-      if (!banner) return;
-      banner.textContent = msg;
-      banner.className = isError
-        ? 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-red-50 text-red-700 border-red-200'
-        : 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200';
-      banner.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function clearModalMsg() {
       const banner = document.getElementById('modal-msg-banner');
       if (!banner) return;
       banner.textContent = '';
-      banner.classList.add('hidden');
+      banner.className = 'hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border';
+    }
+
+    function showModalMsg(message, isError = true) {
+      const banner = document.getElementById('modal-msg-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.className = isError
+        ? 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-red-50 text-red-700 border-red-200'
+        : 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-green-50 text-green-700 border-green-200';
+      banner.classList.remove('hidden');
     }
 
     function setBtnLoading(btnId, isLoading, originalText) {
       const btn = document.getElementById(btnId);
       if (!btn) return;
+      btn.disabled = isLoading;
       if (isLoading) {
-        btn.disabled = true;
-        btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2 align-middle"></span>Processing...`;
+        btn.dataset.originalText = btn.textContent;
+        btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin align-middle mr-2"></span>${originalText || 'Working...'}`;
       } else {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.textContent = originalText || btn.dataset.originalText || btn.textContent;
       }
     }
 
-    function resetOtpStepUI() {
+    function resetForgotFlow() {
       pendingResetEmail = '';
-      const otpForm = document.getElementById('otp-reset-form');
-      const codeInput = document.getElementById('reset-otp-code');
-      const passInput = document.getElementById('reset-new-password');
-      if (otpForm) otpForm.classList.add('hidden');
+      const codeStep = document.getElementById('forgot-code-step');
+      const codeInput = document.getElementById('reset-code-input');
+      const newPassInput = document.getElementById('reset-new-password');
+      if (codeStep) codeStep.classList.add('hidden');
       if (codeInput) codeInput.value = '';
-      if (passInput) passInput.value = '';
+      if (newPassInput) newPassInput.value = '';
+      setBtnLoading('forgot-submit-btn', false, 'Send Reset Code');
+      setBtnLoading('verify-otp-submit-btn', false, 'Verify Code & Update Password');
     }
 
     function switchAuthTab(tab) {
+      clearModalMsg();
+      const titleEl = document.getElementById('modal-title');
+      const tabContainer = document.getElementById('auth-tab-container');
       const tabLogin = document.getElementById('tab-login');
       const tabSignup = document.getElementById('tab-signup');
       const formLogin = document.getElementById('form-login');
       const formSignup = document.getElementById('form-signup');
       const formForgot = document.getElementById('form-forgot');
-      const tabsContainer = document.getElementById('auth-tabs-container');
-      const modalTitle = document.getElementById('modal-title');
-
-      clearModalMsg();
 
       if (tab === 'login') {
-        if (modalTitle) modalTitle.textContent = 'Sign In';
-        if (tabsContainer) tabsContainer.style.display = 'flex';
-        tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-white text-black shadow-sm cursor-pointer';
-        tabSignup.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-600 hover:text-black cursor-pointer';
-        formLogin.style.display = 'flex';
-        formSignup.style.display = 'none';
-        formForgot.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'Sign In';
+        if (tabContainer) tabContainer.style.display = 'grid';
+        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-medium bg-white text-gray-900 shadow-xs transition cursor-pointer';
+        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer';
+        if (formLogin) formLogin.style.display = 'block';
+        if (formSignup) formSignup.style.display = 'none';
+        if (formForgot) formForgot.style.display = 'none';
       } else if (tab === 'signup') {
-        if (modalTitle) modalTitle.textContent = 'Create Account';
-        if (tabsContainer) tabsContainer.style.display = 'flex';
-        tabSignup.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all bg-white text-black shadow-sm cursor-pointer';
-        tabLogin.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all text-gray-600 hover:text-black cursor-pointer';
-        formSignup.style.display = 'flex';
-        formLogin.style.display = 'none';
-        formForgot.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'Create Account';
+        if (tabContainer) tabContainer.style.display = 'grid';
+        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-medium bg-white text-gray-900 shadow-xs transition cursor-pointer';
+        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer';
+        if (formSignup) formSignup.style.display = 'block';
+        if (formLogin) formLogin.style.display = 'none';
+        if (formForgot) formForgot.style.display = 'none';
       } else if (tab === 'forgot') {
-        if (modalTitle) modalTitle.textContent = 'Reset Password';
-        if (tabsContainer) tabsContainer.style.display = 'none';
-        formLogin.style.display = 'none';
-        formSignup.style.display = 'none';
-        formForgot.style.display = 'flex';
+        if (titleEl) titleEl.textContent = 'Reset Password';
+        if (tabContainer) tabContainer.style.display = 'none';
+        if (formLogin) formLogin.style.display = 'none';
+        if (formSignup) formSignup.style.display = 'none';
+        if (formForgot) formForgot.style.display = 'block';
       }
     }
 
-    function openAuthModal(tab = 'login') {
-      clearModalMsg();
-      resetOtpStepUI();
-      switchAuthTab(tab);
-      document.getElementById('auth-modal')?.classList.remove('hidden');
+    function openAuthModal(defaultTab = 'login') {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
+      resetForgotFlow();
+      switchAuthTab(defaultTab);
+      modal.classList.remove('hidden');
     }
 
     function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (!modal) return;
       clearModalMsg();
-      resetOtpStepUI();
-      document.getElementById('auth-modal')?.classList.add('hidden');
+      modal.classList.add('hidden');
     }
 
-    async function handleForgotSubmit(event) {
-      event.preventDefault();
+    async function handleForgotRequest(e) {
+      e.preventDefault();
       clearModalMsg();
 
-      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const emailInput = document.getElementById('forgot-email');
+      const email = emailInput ? emailInput.value.trim() : '';
       if (!email) {
         showModalMsg('Please enter your email address.', true);
         return;
       }
 
-      setBtnLoading('forgot-submit-btn', true, 'Send Reset Code');
+      setBtnLoading('forgot-submit-btn', true, 'Sending...');
 
       try {
         const res = await fetch('/api/forgot-password', {
@@ -553,13 +522,14 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
         });
-
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to send reset code.');
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to send reset code.');
+        }
 
         pendingResetEmail = email;
-        document.getElementById('otp-reset-form')?.classList.remove('hidden');
-        document.getElementById('reset-otp-code')?.focus();
+        const codeStep = document.getElementById('forgot-code-step');
+        if (codeStep) codeStep.classList.remove('hidden');
         showModalMsg(data.message || 'Reset code sent. Enter it and your new password below.', false);
       } catch (err) {
         showModalMsg(err.message || 'Error sending reset code.', true);
@@ -568,39 +538,39 @@
       }
     }
 
-    async function handleVerifyOtpAndUpdatePassword(event) {
-      event.preventDefault();
+    async function handleVerifyOtpAndUpdatePassword() {
       clearModalMsg();
 
-      const token = document.getElementById('reset-otp-code').value.replace(/\s+/g, '');
-      const newPassword = document.getElementById('reset-new-password').value;
-      const client = window.supabaseClient || supabaseClient;
+      const codeInput = document.getElementById('reset-code-input');
+      const newPassInput = document.getElementById('reset-new-password');
+      const email = pendingResetEmail || (document.getElementById('forgot-email')?.value || '').trim();
+      const token = codeInput ? codeInput.value.trim() : '';
+      const newPassword = newPassInput ? newPassInput.value : '';
 
-      if (!pendingResetEmail) {
+      if (!email) {
         showModalMsg('Please enter your email and request a reset code first.', true);
         return;
       }
-
-      if (!/^\d{6,8}$/.test(token)) {
+      if (!token) {
         showModalMsg('Please enter the reset code from your email.', true);
         return;
       }
-
       if (!newPassword || newPassword.length < 6) {
         showModalMsg('New password must be at least 6 characters.', true);
         return;
       }
 
-      if (!client) {
+      const client = window.supabaseClient || supabaseClient;
+      if (!client || !client.auth) {
         showModalMsg('Authentication service unavailable. Please refresh.', true);
         return;
       }
 
-      setBtnLoading('verify-otp-submit-btn', true, 'Verify Code &amp; Update Password');
+      setBtnLoading('verify-otp-submit-btn', true, 'Verifying...');
 
       try {
         const { error: verifyError } = await client.auth.verifyOtp({
-          email: pendingResetEmail,
+          email,
           token,
           type: 'recovery'
         });
@@ -609,7 +579,7 @@
           throw new Error(verifyError.message || 'Invalid or expired reset code.');
         }
 
-        const { data: updateData, error: updateError } = await client.auth.updateUser({
+        const { error: updateError } = await client.auth.updateUser({
           password: newPassword
         });
 
@@ -617,190 +587,215 @@
           throw new Error(updateError.message || 'Failed to update password.');
         }
 
-        currentUser = updateData?.user || currentUser;
+        currentUser = client.auth.getUser ? (await client.auth.getUser()).data?.user || currentUser : currentUser;
         updateAccountUI(currentUser);
         showModalMsg('Password updated! Signing you in...', false);
 
         setTimeout(() => {
           closeAuthModal();
-          switchView('workspace');
+          showView('workspace');
         }, 900);
       } catch (err) {
         showModalMsg(err.message || 'Could not reset password. Please try again.', true);
       } finally {
-        setBtnLoading('verify-otp-submit-btn', false, 'Verify Code &amp; Update Password');
+        setBtnLoading('verify-otp-submit-btn', false, 'Verify Code & Update Password');
       }
     }
 
-    async function handleSignUpSubmit(event) {
-      event.preventDefault();
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
       clearModalMsg();
 
-      const email = document.getElementById('signup-email').value.trim().toLowerCase();
-      const password = document.getElementById('signup-password').value;
-      const terms = document.getElementById('signup-terms-checkbox').checked;
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const password = document.getElementById('login-password')?.value || '';
+      const client = window.supabaseClient || supabaseClient;
 
-      if (!terms) {
+      if (!client || !client.auth) {
+        showModalMsg('Authentication service unavailable. Please refresh.', true);
+        return;
+      }
+
+      setBtnLoading('login-submit-btn', true, 'Signing in...');
+      try {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) {
+          throw new Error(error.message || 'Incorrect email or password.');
+        }
+        currentUser = data?.user || null;
+        updateAccountUI(currentUser);
+        closeAuthModal();
+        showView('workspace');
+      } catch (err) {
+        showModalMsg(err.message || 'Sign in failed.', true);
+      } finally {
+        setBtnLoading('login-submit-btn', false, 'Sign In');
+      }
+    }
+
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      clearModalMsg();
+
+      const email = (document.getElementById('signup-email')?.value || '').trim();
+      const password = document.getElementById('signup-password')?.value || '';
+      const termsChecked = document.getElementById('signup-terms-checkbox')?.checked;
+      const client = window.supabaseClient || supabaseClient;
+
+      if (!termsChecked) {
         showModalMsg('Please accept the Terms of Service.', true);
         return;
       }
-
-      const client = window.supabaseClient || supabaseClient;
-      if (!client) {
-        showModalMsg('Connection error. Please check your internet and try again.', true);
+      if (!client || !client.auth) {
+        showModalMsg('Authentication service unavailable. Please refresh.', true);
         return;
       }
 
-      setBtnLoading('signup-submit-btn', true, 'Create Account');
-
+      setBtnLoading('signup-submit-btn', true, 'Creating account...');
       try {
         const { data, error } = await client.auth.signUp({ email, password });
-
         if (error) {
-          showModalMsg(error.message, true);
-          setBtnLoading('signup-submit-btn', false, 'Create Account');
-          return;
+          throw new Error(error.message || 'Account creation failed.');
         }
-
-        if (data.user && data.user.identities && data.user.identities.length === 0) {
-          showModalMsg('Account already exists! Please go to Sign In.', true);
-          setBtnLoading('signup-submit-btn', false, 'Create Account');
-          return;
-        }
-
-        showModalMsg('Account created successfully!', false);
-        setBtnLoading('signup-submit-btn', false, 'Create Account');
-        setTimeout(() => {
+        if (data?.user) {
+          currentUser = data.user;
+          updateAccountUI(currentUser);
           closeAuthModal();
-          switchAuthTab('login');
-        }, 1500);
+          showView('workspace');
+        } else {
+          showModalMsg('Account created! Check your email to confirm, then sign in.', false);
+        }
       } catch (err) {
-        showModalMsg('Account creation failed. Please try again.', true);
+        showModalMsg(err.message || 'Account creation failed.', true);
+      } finally {
         setBtnLoading('signup-submit-btn', false, 'Create Account');
       }
     }
 
-    async function handleLoginSubmit(event) {
-      event.preventDefault();
-      clearModalMsg();
-
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
-
+    async function handleLogout() {
       const client = window.supabaseClient || supabaseClient;
-      if (!client) {
-        showModalMsg('Connection error. Please try again.', true);
-        return;
-      }
-
-      setBtnLoading('login-submit-btn', true, 'Sign In');
-
-      try {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-
-        if (error) {
-          showModalMsg('Incorrect email or password. Please try again.', true);
-          setBtnLoading('login-submit-btn', false, 'Sign In');
-          return;
-        }
-
-        currentUser = data.user;
-        updateAccountUI(currentUser);
-        setBtnLoading('login-submit-btn', false, 'Sign In');
-        closeAuthModal();
-        switchView('workspace');
-      } catch (err) {
-        showModalMsg('Incorrect email or password. Please try again.', true);
-        setBtnLoading('login-submit-btn', false, 'Sign In');
-      }
-    }
-
-    async function handleSignOut() {
-      const client = window.supabaseClient || supabaseClient;
-      if (client) {
+      if (client && client.auth) {
         await client.auth.signOut();
       }
       currentUser = null;
       updateAccountUI(null);
-      switchView('welcome');
+      showView('landing');
     }
 
     function updateAccountUI(user) {
-      const loggedOutActions = document.getElementById('nav-logged-out');
-      const loggedInActions = document.getElementById('nav-logged-in');
+      const loggedOutNav = document.getElementById('nav-logged-out');
+      const loggedInNav = document.getElementById('nav-logged-in');
+      const navEmail = document.getElementById('nav-account-email');
       const accountEmail = document.getElementById('account-user-email');
 
       if (user) {
-        loggedOutActions?.classList.add('hidden');
-        loggedOutActions?.classList.remove('flex');
-        loggedInActions?.classList.remove('hidden');
-        loggedInActions?.classList.add('flex');
-        if (accountEmail) accountEmail.textContent = user.email || '';
+        if (loggedOutNav) loggedOutNav.classList.add('hidden');
+        if (loggedInNav) {
+          loggedInNav.classList.remove('hidden');
+          loggedInNav.classList.add('flex');
+        }
+        if (navEmail) navEmail.textContent = user.email || '';
+        if (accountEmail) accountEmail.textContent = user.email || '—';
       } else {
-        loggedInActions?.classList.add('hidden');
-        loggedInActions?.classList.remove('flex');
-        loggedOutActions?.classList.remove('hidden');
-        loggedOutActions?.classList.add('flex');
-        if (accountEmail) accountEmail.textContent = '';
+        if (loggedInNav) {
+          loggedInNav.classList.add('hidden');
+          loggedInNav.classList.remove('flex');
+        }
+        if (loggedOutNav) loggedOutNav.classList.remove('hidden');
+        if (navEmail) navEmail.textContent = '';
+        if (accountEmail) accountEmail.textContent = '—';
       }
-    }
-
-    function switchView(viewName) {
-      const views = ['welcome', 'workspace', 'loading', 'results', 'account'];
-      views.forEach((v) => {
-        const el = document.getElementById(`view-${v}`);
-        if (el) el.classList.add('hidden');
-      });
-
-      const target = document.getElementById(`view-${viewName}`);
-      if (target) {
-        target.classList.remove('hidden');
-        target.classList.add('animate-fade-in');
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function handleSummarise() {
-      const input = document.getElementById('legal-text-input');
-      const text = input ? input.value.trim() : '';
-
-      if (!text || text.length < 20) {
-        alert('Please provide a complete contract text.');
+      const text = (document.getElementById('legal-text-input')?.value || '').trim();
+      if (!text) {
+        alert('Please paste a contract text to summarise.');
         return;
       }
 
-      switchView('loading');
+      const client = window.supabaseClient || supabaseClient;
+      let accessToken = '';
+      if (client && client.auth && client.auth.getSession) {
+        const { data } = await client.auth.getSession();
+        accessToken = data?.session?.access_token || '';
+      }
+
+      showView('loading');
 
       try {
-        const client = window.supabaseClient || supabaseClient;
-        const { data: sessionData } = await client.auth.getSession();
-        const token = sessionData?.session?.access_token || '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (accessToken) {
+          headers.Authorization = `Bearer ${accessToken}`;
+        }
 
         const res = await fetch('/api/summarise', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
+          headers,
           body: JSON.stringify({ text })
         });
-
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Server error');
+        if (!res.ok) {
+          throw new Error(data.error || 'Server error');
+        }
 
-        const docTitle = document.getElementById('doc-title-heading');
-        const summaryText = document.getElementById('summary-text');
-
-        if (docTitle) docTitle.textContent = data.source?.title || 'CONTRACT BREAKDOWN';
-        if (summaryText) summaryText.textContent = data.text || data.result?.executiveSummary || 'No summary returned.';
-
-        switchView('results');
+        const titleEl = document.getElementById('doc-title-heading');
+        const summaryEl = document.getElementById('summary-text');
+        if (titleEl) titleEl.textContent = data.title || 'Contract Summary';
+        if (summaryEl) summaryEl.textContent = data.executiveSummary || 'No summary returned.';
+        showView('results');
       } catch (err) {
-        alert('Unable to process document at the moment. Please try again.');
-        switchView('workspace');
+        alert(err.message || 'Could not summarise document at the moment. Please try again.');
+        showView('workspace');
       }
     }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('nav-brand')?.addEventListener('click', () => showView('landing'));
+      document.getElementById('nav-login-btn')?.addEventListener('click', () => openAuthModal('login'));
+      document.getElementById('nav-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
+      document.getElementById('nav-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('nav-account-btn')?.addEventListener('click', () => showView('account'));
+      document.getElementById('nav-logout-btn')?.addEventListener('click', handleLogout);
+
+      document.getElementById('hero-get-started-btn')?.addEventListener('click', () => openAuthModal('signup'));
+      document.getElementById('hero-open-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('pricing-free-btn')?.addEventListener('click', () => openAuthModal('signup'));
+      document.getElementById('pricing-pro-btn')?.addEventListener('click', () => openAuthModal('signup'));
+
+      document.getElementById('close-modal-btn')?.addEventListener('click', closeAuthModal);
+      document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tab-signup')?.addEventListener('click', () => switchAuthTab('signup'));
+      document.getElementById('forgot-password-link')?.addEventListener('click', () => switchAuthTab('forgot'));
+      document.getElementById('back-to-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
+
+      document.getElementById('form-login')?.addEventListener('submit', handleLoginSubmit);
+      document.getElementById('form-signup')?.addEventListener('submit', handleSignupSubmit);
+      document.getElementById('forgot-request-form')?.addEventListener('submit', handleForgotRequest);
+      document.getElementById('verify-otp-submit-btn')?.addEventListener('click', handleVerifyOtpAndUpdatePassword);
+
+      document.getElementById('summarise-btn')?.addEventListener('click', handleSummarise);
+      document.getElementById('back-to-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('account-back-btn')?.addEventListener('click', () => showView('workspace'));
+
+      const client = window.supabaseClient || supabaseClient;
+      if (client && client.auth) {
+        try {
+          if (client.auth.getSession) {
+            const { data } = await client.auth.getSession();
+            currentUser = data?.session?.user || null;
+            updateAccountUI(currentUser);
+          }
+          if (client.auth.onAuthStateChange) {
+            client.auth.onAuthStateChange((_event, session) => {
+              currentUser = session?.user || null;
+              updateAccountUI(currentUser);
+            });
+          }
+        } catch (err) {
+          console.error('Session check error:', err);
+        }
+      }
+    });
   </script>
 </body>
 </html>
