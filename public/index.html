@@ -327,7 +327,7 @@
           <label for="legal-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
             Contract or Agreement Text
           </label>
-          <textarea id="legal-text-input" rows="10" placeholder="Paste agreement or contract terms here..." class="w-full p-4 rounded-2xl border border-gray-300 text-sm leading-relaxed focus:outline-none focus:border-black"></textarea>
+          <textarea id="legal-text-input" rows="10" maxlength="30000" placeholder="Paste agreement or contract terms here..." class="w-full p-4 rounded-2xl border border-gray-300 text-sm leading-relaxed focus:outline-none focus:border-black"></textarea>
         </div>
 
         <div class="flex justify-end">
@@ -385,6 +385,8 @@
   </footer>
 
   <script>
+    const MAX_CONTRACT_CHARS = 30000;
+
     let supabaseClient = null;
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -503,6 +505,59 @@
       modal.classList.add('hidden');
     }
 
+    async function loadUserPlan(user) {
+      const planEl = document.getElementById('account-plan-status');
+      if (!planEl) return;
+      if (!user) {
+        planEl.textContent = 'Free';
+        return;
+      }
+
+      const client = window.supabaseClient || supabaseClient;
+      if (!client) return;
+
+      try {
+        const { data: profile } = await client
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        const rawPlan = profile?.plan || profile?.tier || 'Free';
+        const formattedPlan = String(rawPlan).charAt(0).toUpperCase() + String(rawPlan).slice(1);
+        planEl.textContent = formattedPlan;
+      } catch (err) {
+        planEl.textContent = 'Free';
+      }
+    }
+
+    function updateAccountUI(user) {
+      const loggedOutNav = document.getElementById('nav-logged-out');
+      const loggedInNav = document.getElementById('nav-logged-in');
+      const navEmail = document.getElementById('nav-account-email');
+      const accountEmail = document.getElementById('account-user-email');
+
+      if (user) {
+        if (loggedOutNav) loggedOutNav.classList.add('hidden');
+        if (loggedInNav) {
+          loggedInNav.classList.remove('hidden');
+          loggedInNav.classList.add('flex');
+        }
+        if (navEmail) navEmail.textContent = user.email || '';
+        if (accountEmail) accountEmail.textContent = user.email || '—';
+        loadUserPlan(user);
+      } else {
+        if (loggedInNav) {
+          loggedInNav.classList.add('hidden');
+          loggedInNav.classList.remove('flex');
+        }
+        if (loggedOutNav) loggedOutNav.classList.remove('hidden');
+        if (navEmail) navEmail.textContent = '';
+        if (accountEmail) accountEmail.textContent = '—';
+        loadUserPlan(null);
+      }
+    }
+
     async function handleForgotRequest(e) {
       e.preventDefault();
       clearModalMsg();
@@ -587,7 +642,8 @@
           throw new Error(updateError.message || 'Failed to update password.');
         }
 
-        currentUser = client.auth.getUser ? (await client.auth.getUser()).data?.user || currentUser : currentUser;
+        const { data: userData } = await client.auth.getUser();
+        currentUser = userData?.user || currentUser;
         updateAccountUI(currentUser);
         showModalMsg('Password updated! Signing you in...', false);
 
@@ -656,7 +712,7 @@
         if (error) {
           throw new Error(error.message || 'Account creation failed.');
         }
-        if (data?.user) {
+        if (data?.session && data?.user) {
           currentUser = data.user;
           updateAccountUI(currentUser);
           closeAuthModal();
@@ -681,35 +737,15 @@
       showView('landing');
     }
 
-    function updateAccountUI(user) {
-      const loggedOutNav = document.getElementById('nav-logged-out');
-      const loggedInNav = document.getElementById('nav-logged-in');
-      const navEmail = document.getElementById('nav-account-email');
-      const accountEmail = document.getElementById('account-user-email');
-
-      if (user) {
-        if (loggedOutNav) loggedOutNav.classList.add('hidden');
-        if (loggedInNav) {
-          loggedInNav.classList.remove('hidden');
-          loggedInNav.classList.add('flex');
-        }
-        if (navEmail) navEmail.textContent = user.email || '';
-        if (accountEmail) accountEmail.textContent = user.email || '—';
-      } else {
-        if (loggedInNav) {
-          loggedInNav.classList.add('hidden');
-          loggedInNav.classList.remove('flex');
-        }
-        if (loggedOutNav) loggedOutNav.classList.remove('hidden');
-        if (navEmail) navEmail.textContent = '';
-        if (accountEmail) accountEmail.textContent = '—';
-      }
-    }
-
     async function handleSummarise() {
       const text = (document.getElementById('legal-text-input')?.value || '').trim();
-      if (!text) {
-        alert('Please paste a contract text to summarise.');
+      if (text.length < 10) {
+        alert('Please paste at least 10 characters of contract text to summarise.');
+        return;
+      }
+
+      if (text.length > MAX_CONTRACT_CHARS) {
+        alert(`Document is too long (${text.length.toLocaleString()} characters). Maximum allowed is ${MAX_CONTRACT_CHARS.toLocaleString()} characters.`);
         return;
       }
 
@@ -720,17 +756,21 @@
         accessToken = data?.session?.access_token || '';
       }
 
+      if (!accessToken) {
+        alert('Please sign in first so we can verify your session.');
+        openAuthModal('login');
+        return;
+      }
+
       showView('loading');
 
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (accessToken) {
-          headers.Authorization = `Bearer ${accessToken}`;
-        }
-
         const res = await fetch('/api/summarise', {
           method: 'POST',
-          headers,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`
+          },
           body: JSON.stringify({ text })
         });
         const data = await res.json();
@@ -738,10 +778,11 @@
           throw new Error(data.error || 'Server error');
         }
 
+        const result = data.parsed || data;
         const titleEl = document.getElementById('doc-title-heading');
         const summaryEl = document.getElementById('summary-text');
-        if (titleEl) titleEl.textContent = data.title || 'Contract Summary';
-        if (summaryEl) summaryEl.textContent = data.executiveSummary || 'No summary returned.';
+        if (titleEl) titleEl.textContent = result.title || 'Contract Summary';
+        if (summaryEl) summaryEl.textContent = result.executiveSummary || 'No summary returned.';
         showView('results');
       } catch (err) {
         alert(err.message || 'Could not summarise document at the moment. Please try again.');
@@ -766,7 +807,10 @@
       document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-signup')?.addEventListener('click', () => switchAuthTab('signup'));
       document.getElementById('forgot-password-link')?.addEventListener('click', () => switchAuthTab('forgot'));
-      document.getElementById('back-to-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('back-to-login-btn')?.addEventListener('click', () => {
+        resetForgotFlow();
+        switchAuthTab('login');
+      });
 
       document.getElementById('form-login')?.addEventListener('submit', handleLoginSubmit);
       document.getElementById('form-signup')?.addEventListener('submit', handleSignupSubmit);
@@ -779,21 +823,14 @@
 
       const client = window.supabaseClient || supabaseClient;
       if (client && client.auth) {
-        try {
-          if (client.auth.getSession) {
-            const { data } = await client.auth.getSession();
-            currentUser = data?.session?.user || null;
-            updateAccountUI(currentUser);
-          }
-          if (client.auth.onAuthStateChange) {
-            client.auth.onAuthStateChange((_event, session) => {
-              currentUser = session?.user || null;
-              updateAccountUI(currentUser);
-            });
-          }
-        } catch (err) {
-          console.error('Session check error:', err);
-        }
+        const { data } = await client.auth.getSession();
+        currentUser = data?.session?.user || null;
+        updateAccountUI(currentUser);
+
+        client.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          updateAccountUI(currentUser);
+        });
       }
     });
   </script>
