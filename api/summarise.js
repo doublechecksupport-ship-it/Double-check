@@ -1,17 +1,27 @@
 import { createClient } from '@supabase/supabase-js';
+
+const ALLOWED_ORIGINS = [
+  'https://double-check-kohl.vercel.app',
+  'http://localhost:3000'
+];
+
+const MAX_CONTRACT_CHARS = 30000;
+
 export default async function handler(req, res) {
-  // Enable CORS headers for Vercel
-  res.setHeader('Access-Control-Allow-Credentials', true);
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
   res.setHeader(
     'Access-Control-Allow-Headers',
     'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization'
   );
 
   if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
+    return res.status(200).end();
   }
 
   if (req.method !== 'POST') {
@@ -25,21 +35,57 @@ export default async function handler(req, res) {
     }
 
     const token = authHeader.split(' ')[1];
+    const supabaseUrl = process.env.SUPABASE_URL || 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
+    const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
 
-    // Initialize Supabase server client to verify the auth token
-    const supabase = createClient(
-      process.env.SUPABASE_URL || 'https://jxdnesvlwvmdbfwjzfga.supabase.co',
-      process.env.SUPABASE_ANON_KEY || 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr'
-    );
+    // Initialize Supabase client scoped to the user's JWT so RLS applies cleanly
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    });
 
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) {
       return res.status(401).json({ error: 'Unauthorized session' });
     }
 
-    const { text } = req.body;
-    if (!text || text.trim().length < 10) {
-      return res.status(400).json({ error: 'Please provide valid contract text to summarize.' });
+    // Validate input type and length
+    const { text } = req.body || {};
+    if (typeof text !== 'string' || text.trim().length < 10) {
+      return res.status(400).json({ error: 'Please provide valid contract text to summarize (minimum 10 characters).' });
+    }
+
+    if (text.length > MAX_CONTRACT_CHARS) {
+      return res.status(413).json({
+        error: `Document is too long (${text.length.toLocaleString()} characters). Maximum allowed is ${MAX_CONTRACT_CHARS.toLocaleString()} characters.`
+      });
+    }
+
+    // Check user's plan and current saved summary count on the server
+    const [{ data: profile }, { count: summaryCount, error: countError }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle(),
+      supabase
+        .from('summaries')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+    ]);
+
+    if (!countError && typeof summaryCount === 'number') {
+      const planName = String(profile?.plan || profile?.tier || 'basic').toLowerCase();
+      const maxBoxes = Number(profile?.box_limit) || (planName.includes('team') || planName.includes('pro') ? 8 : 4);
+
+      if (summaryCount >= maxBoxes) {
+        return res.status(403).json({
+          error: `You have reached your ${maxBoxes}-box storage limit. Delete an existing summary or upgrade your plan to generate more.`
+        });
+      }
     }
 
     const groqApiKey = process.env.GROQ_API_KEY;
@@ -79,14 +125,14 @@ export default async function handler(req, res) {
 
     const aiData = await aiResponse.json();
     const content = aiData.choices?.[0]?.message?.content;
-    
+
     let parsed;
     try {
       parsed = JSON.parse(content);
     } catch (e) {
       parsed = {
-        title: "Legal Contract Summary",
-        executiveSummary: content || "Summary generated successfully."
+        title: 'Legal Contract Summary',
+        executiveSummary: content || 'Summary generated successfully.'
       };
     }
 
