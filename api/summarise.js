@@ -38,7 +38,6 @@ export default async function handler(req, res) {
     const supabaseUrl = process.env.SUPABASE_URL || 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
 
-    // Initialize Supabase client scoped to the user's JWT so RLS applies cleanly
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: {
         headers: {
@@ -52,7 +51,6 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Unauthorized session' });
     }
 
-    // Validate input type and length
     const { text } = req.body || {};
     if (typeof text !== 'string' || text.trim().length < 10) {
       return res.status(400).json({ error: 'Please provide valid contract text to summarize (minimum 10 characters).' });
@@ -64,7 +62,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Check user's plan and current saved summary count on the server
     const [{ data: profile }, { count: summaryCount, error: countError }] = await Promise.all([
       supabase
         .from('profiles')
@@ -93,7 +90,6 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Groq API key not configured on server environment variables.' });
     }
 
-    // Call Groq API (OpenAI-compatible endpoint)
     const aiResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -101,7 +97,7 @@ export default async function handler(req, res) {
         'Authorization': `Bearer ${groqApiKey}`
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-20b',
         messages: [
           {
             role: 'system',
