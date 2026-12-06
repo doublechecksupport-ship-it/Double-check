@@ -30,7 +30,6 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Missing server API keys in Vercel.' });
     }
 
-    // 1. Generate a recovery link via Supabase Admin API to obtain the 6-digit OTP code
     const linkRes = await fetch(`${supabaseUrl}/auth/v1/admin/generate_link`, {
       method: 'POST',
       headers: {
@@ -59,7 +58,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. Send the 6-digit recovery code via Resend
     const emailRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
