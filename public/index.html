@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double Check</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; background: #f5f7fa; color: #0f172a; margin: 0; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04); }
+    .subcard { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; }
+    .btn { transition: transform 0.12s ease, background-color 0.15s ease; cursor: pointer; }
+    .btn:active { transform: scale(0.97); }
+    .btn-navy { background: #0b2559; color: #fff; border-radius: 12px; }
+    .btn-navy:hover { background: #081b42; }
+    .btn-light { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; }
+    .btn-light:hover { background: #f1f5f9; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    .shake { animation: shake 0.3s ease; }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 h-14 flex items-center">
+    <div class="max-w-3xl w-full mx-auto flex items-center justify-between relative">
+      <button id="brand-btn" type="button" class="btn flex items-center gap-2.5 text-left">
+        <svg class="w-7 h-7 shrink-0 rounded-md" viewBox="0 0 120 140" fill="none">
+          <path d="M16 14C16 7.4 21.4 2 28 2H74L104 32V126C104 132.6 98.6 138 92 138H28C21.4 138 16 132.6 16 126V14Z" fill="#0b2559"/>
+          <path d="M74 2L104 32H84C78.5 32 74 27.5 74 22V2Z" fill="#1e3a8a"/>
+          <rect x="33" y="64" width="54" height="8" rx="4" fill="#fff"/>
+          <rect x="33" y="80" width="54" height="8" rx="4" fill="#fff"/>
+          <rect x="33" y="96" width="54" height="8" rx="4" fill="#fff"/>
+          <rect x="33" y="112" width="38" height="8" rx="4" fill="#fff"/>
+        </svg>
+        <span class="font-semibold text-base sm:text-lg tracking-tight">Double Check</span>
+      </button>
+
+      <button id="menu-btn" type="button" aria-label="Menu" class="btn btn-light w-9 h-9 flex flex-col items-center justify-center gap-1.5">
+        <span class="w-4 h-[1.75px] bg-slate-900 rounded-full"></span>
+        <span class="w-4 h-[1.75px] bg-slate-900 rounded-full"></span>
+        <span class="w-4 h-[1.75px] bg-slate-900 rounded-full"></span>
+      </button>
+
+      <!-- DROPDOWN MENU -->
+      <div id="menu-drop" class="hidden absolute right-0 top-12 w-56 card p-1.5 z-50">
+        <div id="menu-authed" class="hidden space-y-0.5">
+          <button data-view="workspace" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">Workspace</button>
+          <button data-view="history" type="button" class="nav-go btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm hover:bg-slate-100">
+            <span>Past Contracts</span><span id="menu-count" class="text-xs text-slate-500">0</span>
+          </button>
+          <button data-view="account" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">My Account</button>
+          <button data-view="about" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">About</button>
+          <button data-view="terms" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">Terms and Conditions</button>
+          <div class="border-t border-slate-200 mt-1 pt-1">
+            <button id="logout-btn" type="button" class="btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50">Log out</button>
+          </div>
+        </div>
+        <div id="menu-guest" class="space-y-0.5">
+          <button data-view="about" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">About</button>
+          <button data-view="terms" type="button" class="nav-go btn w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-100">Terms and Conditions</button>
+          <div class="border-t border-slate-200 mt-1 pt-1 space-y-0.5">
+            <button id="menu-signup" type="button" class="btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#0b2559] hover:bg-slate-100">Sign up</button>
+            <button id="menu-login" type="button" class="btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold hover:bg-slate-100">Log in</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs p-4">
+    <div id="auth-card" class="card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="auth-title" class="text-lg font-semibold">Log in</h2>
+        <button id="close-auth" type="button" class="btn w-7 h-7 rounded-full bg-slate-100 text-xs">✕</button>
+      </div>
+
+      <div id="auth-tabs" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+        <button id="tab-in" type="button" class="btn py-1.5 rounded-lg text-xs font-semibold bg-white shadow-2xs">Log in</button>
+        <button id="tab-up" type="button" class="btn py-1.5 rounded-lg text-xs font-medium text-slate-600">Sign up</button>
+      </div>
+
+      <div id="auth-msg" class="hidden px-3 py-2 rounded-xl text-xs font-medium border"></div>
+
+      <form id="login-form" class="space-y-3">
+        <input id="in-email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0b2559]" />
+        <input id="in-pass" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0b2559]" />
+        <div class="flex justify-end">
+          <button id="go-forgot" type="button" class="btn text-xs text-[#0b2559] hover:underline">Forgot password?</button>
+        </div>
+        <button type="submit" class="btn btn-navy w-full py-2.5 text-sm font-semibold">Log in</button>
+      </form>
+
+      <form id="signup-form" class="hidden space-y-3">
+        <input id="up-email" type="email" required placeholder="Email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0b2559]" />
+        <input id="up-pass" type="password" minlength="6" required placeholder="Password (6+ chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0b2559]" />
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="up-terms" type="checkbox" required /><span>I accept Terms and Conditions</span>
+        </label>
+        <button type="submit" class="btn btn-navy w-full py-2.5 text-sm font-semibold">Sign up</button>
+      </form>
+
+      <div id="forgot-box" class="hidden space-y-3">
+        <form id="forgot-form" class="space-y-3">
+          <input id="fg-email" type="email" required placeholder="Account email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0b2559]" />
+          <button type="submit" class="btn btn-navy w-full py-2.5 text-sm font-semibold">Send reset code</button>
+        </form>
+        <div id="forgot-step2" class="hidden space-y-3 pt-2 border-t border-slate-200">
+          <input id="fg-code" type="text" placeholder="Reset code" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-center font-mono text-sm" />
+          <input id="fg-newpass" type="password" minlength="6" placeholder="New password" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button id="fg-verify" type="button" class="btn btn-navy w-full py-2.5 text-sm font-semibold">Update password</button>
+        </div>
+        <button id="back-in" type="button" class="btn w-full text-xs text-slate-500 py-1">← Back to Log in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- WELCOME -->
+    <section id="view-welcome" class="hidden space-y-4">
+      <div class="card p-6 sm:p-8 text-center space-y-4">
+        <h1 class="text-2xl sm:text-4xl font-semibold tracking-tight">Know what you are signing.</h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-md mx-auto">
+          Summarise contracts from photos, PDFs, or pasted text into a sharp paragraph or an 8-box breakdown.
+        </p>
+        <div class="flex justify-center gap-3 pt-1">
+          <button id="w-signup" type="button" class="btn btn-navy px-6 py-2.5 text-sm font-semibold">Sign up</button>
+          <button id="w-login" type="button" class="btn btn-light px-6 py-2.5 text-sm font-semibold">Log in</button>
+        </div>
+      </div>
+
+      <div class="card p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="subcard p-4 space-y-1">
+          <p class="text-xs font-semibold">What We Do</p>
+          <p class="text-xs text-slate-600">Turns dense terms into clear obligations, fees, dates, and risks.</p>
+        </div>
+        <div class="subcard p-4 space-y-1">
+          <p class="text-xs font-semibold">How It Works</p>
+          <p class="text-xs text-slate-600">Upload a photo or PDF, or paste text for a 5-second analysis.</p>
+        </div>
+        <div class="subcard p-4 space-y-1">
+          <p class="text-xs font-semibold">Functions</p>
+          <p class="text-xs text-slate-600">Switch between Paragraph and 8-Box views, with saved history.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE -->
+    <section id="view-workspace" class="hidden">
+      <div id="ws-card" class="card p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Workspace</h1>
+          <span id="ws-status" class="text-xs text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Ready</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <input id="photo-input" type="file" accept="image/*" class="hidden" />
+          <button id="photo-btn" type="button" class="btn btn-light py-2.5 px-3 text-xs sm:text-sm font-medium">Upload photo</button>
+          <input id="pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+          <button id="pdf-btn" type="button" class="btn btn-light py-2.5 px-3 text-xs sm:text-sm font-medium">Upload PDF</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <label for="contract-text" class="font-semibold uppercase tracking-wider text-[11px]">Paste / Enter Text</label>
+            <div class="flex items-center gap-3">
+              <button id="paste-btn" type="button" class="btn text-[#0b2559] font-medium hover:underline">Paste text</button>
+              <span id="char-count" class="tabular-nums">0 / 30,000</span>
+            </div>
+          </div>
+          <textarea id="contract-text" rows="8" maxlength="30000" placeholder="Paste or enter contract text here..." class="w-full p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm focus:outline-none focus:bg-white focus:border-[#0b2559]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button id="clear-btn" type="button" class="btn btn-light px-4 py-2.5 text-xs font-medium text-slate-600">Clear</button>
+          <button id="sum-btn" type="button" class="btn btn-navy px-6 py-2.5 text-sm font-semibold">Summarise</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOADING (5 SECONDS) -->
+    <section id="view-loading" class="hidden">
+      <div class="card p-8 sm:p-10 text-center space-y-3 max-w-md mx-auto">
+        <div class="w-8 h-8 border-2 border-slate-200 border-t-[#0b2559] rounded-full animate-spin mx-auto"></div>
+        <p class="font-semibold text-base">Summarising</p>
+        <p id="load-stage" class="text-xs text-slate-500">Reviewing clauses...</p>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="load-bar" class="h-full bg-[#0b2559] transition-all duration-200" style="width:10%"></div>
+        </div>
+        <p id="load-timer" class="text-xs font-mono text-slate-400 tabular-nums">5.0s</p>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-results" class="hidden">
+      <div class="card p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 id="res-title" class="text-xl sm:text-2xl font-semibold tracking-tight">Contract Summary</h1>
+            <p id="res-note" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="copy-btn" type="button" class="btn btn-light px-3.5 py-2 text-xs font-semibold">Copy</button>
+            <button id="new-sum-btn" type="button" class="btn btn-navy px-4 py-2 text-xs font-semibold">New summary</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Format</span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button id="m-para" type="button" class="btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0b2559] text-white">Paragraph</button>
+            <button id="m-boxes" type="button" class="btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">8-Box Breakdown</button>
+          </div>
+        </div>
+
+        <div id="res-para-box" class="subcard p-4 sm:p-5">
+          <p id="res-para-text" class="text-sm sm:text-[15px] text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div id="res-boxes-box" class="hidden">
+          <div id="res-boxes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAST CONTRACTS -->
+    <section id="view-history" class="hidden">
+      <div class="card p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Past Contracts</h1>
+          <button data-view="workspace" type="button" class="nav-go btn btn-navy px-4 py-2 text-xs font-semibold">Workspace</button>
+        </div>
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- MY ACCOUNT -->
+    <section id="view-account" class="hidden">
+      <div class="card p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">My Account</h1>
+          <button data-view="workspace" type="button" class="nav-go btn btn-light px-4 py-2 text-xs font-semibold">Workspace</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="subcard p-4"><p class="text-[11px] text-slate-400 uppercase font-semibold">Email</p><p id="acc-email" class="text-sm font-semibold mt-1 break-all">—</p></div>
+          <div class="subcard p-4"><p class="text-[11px] text-slate-400 uppercase font-semibold">Plan</p><p id="acc-plan" class="text-sm font-semibold text-[#0b2559] mt-1">Free</p></div>
+          <div class="subcard p-4"><p class="text-[11px] text-slate-400 uppercase font-semibold">Saved</p><p id="acc-count" class="text-sm font-semibold mt-1 tabular-nums">0</p></div>
+        </div>
+        <div class="subcard p-4 flex items-center justify-between text-xs text-slate-600">
+          <span>Max size: <strong>30,000 chars</strong> · Pace: <strong>5 seconds</strong></span>
+          <button id="acc-logout" type="button" class="btn btn-light px-3.5 py-1.5 text-xs font-semibold text-red-600">Log out</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="hidden">
+      <div class="card p-5 sm:p-7 space-y-3">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">About</h1>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Double Check turns contracts into concise summaries—giving you a detailed, no-fluff paragraph or an 8-box breakdown so key terms and risks are easy to spot.
+        </p>
+      </div>
+    </section>
+
+    <!-- TERMS -->
+    <section id="view-terms" class="hidden">
+      <div class="card p-5 sm:p-7 space-y-3">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Terms and Conditions</h1>
+        <p class="text-sm text-slate-700 leading-relaxed"><strong>Informational only:</strong> Summaries are informational and not legal advice. Always review full agreements or consult a qualified lawyer before signing.</p>
+        <p class="text-sm text-slate-700 leading-relaxed"><strong>Fair use:</strong> Do not submit unlawful material or abuse service limits.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white/80 py-3.5 px-4 text-center text-xs text-slate-500">
+    Double Check — Informational summaries only. Not legal advice.
+  </footer>
+
+  <script>
+    const MAX_CHARS = 30000;
+    const MIN_MS = 5000;
+    const SB_URL = 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
+    const SB_KEY = 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
+
+    if (window.pdfjsLib?.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const BOXES = [
+      ['overview', '01', 'Overview & Purpose'],
+      ['obligations', '02', 'Key Obligations & Duties'],
+      ['payments', '03', 'Fees, Payments & Pricing'],
+      ['termAndDeadlines', '04', 'Term, Renewal & Deadlines'],
+      ['termination', '05', 'Termination & Exit Terms'],
+      ['liabilityAndRisk', '06', 'Liability, Indemnities & Risk'],
+      ['ipAndData', '07', 'IP, Data & Confidentiality'],
+      ['redFlags', '08', 'Red Flags & Double Check']
+    ];
+
+    const sb = window.supabase?.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+    let user = null, resetEmail = '', history = [], currentRes = null, viewMode = 'para';
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const shake = (id) => { const el = document.getElementById(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+    const closeMenu = () => document.getElementById('menu-drop')?.classList.add('hidden');
+
+    function syncMenu() {
+      document.getElementById('menu-authed')?.classList.toggle('hidden', !user);
+      document.getElementById('menu-guest')?.classList.toggle('hidden', !!user);
+    }
+
+    function showView(name) {
+      closeMenu();
+      syncMenu();
+      ['welcome','workspace','loading','results','history','account','about','terms'].forEach((v) => {
+        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== name);
+      });
+      if (name === 'history' && user) loadHistory();
+      if (name === 'account') syncAccount();
+    }
+
+    function setMsg(msg, err = true) {
+      const el = document.getElementById('auth-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `px-3 py-2 rounded-xl text-xs font-medium border ${err ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-900 border-blue-200'}`;
+      if (err) shake('auth-card');
+    }
+
+    function setTab(tab) {
+      document.getElementById('auth-msg')?.classList.add('hidden');
+      const isIn = tab === 'in', isUp = tab === 'up';
+      document.getElementById('auth-title').textContent = isIn ? 'Log in' : isUp ? 'Sign up' : 'Reset password';
+      document.getElementById('auth-tabs').style.display = (isIn || isUp) ? 'grid' : 'none';
+      document.getElementById('login-form').style.display = isIn ? 'block' : 'none';
+      document.getElementById('signup-form').style.display = isUp ? 'block' : 'none';
+      document.getElementById('forgot-box').style.display = (!isIn && !isUp) ? 'block' : 'none';
+      document.getElementById('tab-in').className = `btn py-1.5 rounded-lg text-xs ${isIn ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
+      document.getElementById('tab-up').className = `btn py-1.5 rounded-lg text-xs ${isUp ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
+    }
+
+    function openAuth(tab = 'in') {
+      closeMenu();
+      document.getElementById('forgot-step2')?.classList.add('hidden');
+      setTab(tab);
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+    }
+
+    function setMode(m) {
+      viewMode = m;
+      const para = m === 'para';
+      document.getElementById('res-para-box')?.classList.toggle('hidden', !para);
+      document.getElementById('res-boxes-box')?.classList.toggle('hidden', para);
+      document.getElementById('m-para').className = `btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ${para ? 'bg-[#0b2559] text-white' : 'text-slate-600'}`;
+      document.getElementById('m-boxes').className = `btn px-3.5 py-1.5 rounded-lg text-xs font-semibold ${!para ? 'bg-[#0b2559] text-white' : 'text-slate-600'}`;
+    }
+
+    function renderResult(r, note = '', m = 'para') {
+      const para = r.detailedParagraph || r.executiveSummary || '';
+      const rawBoxes = r.boxes || {};
+      const boxes = {};
+      BOXES.forEach(([k]) => { boxes[k] = rawBoxes[k] || para || 'Review this section in the contract.'; });
+      currentRes = { title: r.title || 'Contract Summary', para, boxes };
+      document.getElementById('res-title').textContent = currentRes.title;
+      document.getElementById('res-para-text').textContent = currentRes.para;
+      document.getElementById('res-note').textContent = note;
+      document.getElementById('res-boxes-grid').innerHTML = BOXES.map(([k, num, lbl]) => `
+        <div class="card p-4 border-t-3 border-t-[#0b2559] space-y-1.5">
+          <div class="flex justify-between text-xs"><span class="font-bold text-[#0b2559]">${num}</span><span class="text-slate-400">Box ${num}</span></div>
+          <h3 class="text-sm font-semibold">${esc(lbl)}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${esc(boxes[k])}</p>
+        </div>`).join('');
+      setMode(m);
+    }
+
+    async function syncAccount() {
+      document.getElementById('acc-count').textContent = String(history.length);
+      document.getElementById('menu-count').textContent = String(history.length);
+      if (!user) { document.getElementById('acc-email').textContent = '—'; document.getElementById('acc-plan').textContent = 'Free'; return; }
+      document.getElementById('acc-email').textContent = user.email || '—';
+      if (!sb) return;
+      const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+      const p = data?.plan || data?.tier || 'Free';
+      document.getElementById('acc-plan').textContent = String(p).charAt(0).toUpperCase() + String(p).slice(1);
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('history-list');
+      document.getElementById('menu-count').textContent = String(history.length);
+      document.getElementById('acc-count').textContent = String(history.length);
+      if (!el) return;
+      if (!user) { el.innerHTML = '<div class="subcard p-5 text-center text-sm text-slate-600">Log in to view past contracts.</div>'; return; }
+      if (!history.length) { el.innerHTML = '<div class="subcard p-5 text-center text-sm text-slate-500">No saved contracts yet.</div>'; return; }
+      el.innerHTML = history.map((it, i) => `
+        <div class="subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate">${esc(it.title || 'Contract Summary')}</p>
+            <p class="text-xs text-slate-600 line-clamp-2 mt-0.5">${esc(it.executive_summary || it.summary || '')}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button data-i="${i}" data-m="para" type="button" class="open-h btn btn-light px-3 py-1.5 text-xs font-semibold">Paragraph</button>
+            <button data-i="${i}" data-m="boxes" type="button" class="open-h btn btn-navy px-3 py-1.5 text-xs font-semibold">8 boxes</button>
+            ${it.id ? `<button data-id="${esc(it.id)}" type="button" class="del-h btn btn-light px-3 py-1.5 text-xs font-semibold text-red-600">Delete</button>` : ''}
+          </div>
+        </div>`).join('');
+      el.querySelectorAll('.open-h').forEach((b) => b.addEventListener('click', () => {
+        const row = history[Number(b.dataset.i)];
+        if (!row) return;
+        const p = row.executive_summary || row.summary || '';
+        renderResult({ title: row.title || 'Contract Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved contract', b.dataset.m);
+        showView('results');
+      }));
+      el.querySelectorAll('.del-h').forEach((b) => b.addEventListener('click', async () => {
+        if (!sb || !user) return;
+        const { error } = await sb.from('summaries').delete().eq('id', b.dataset.id).eq('user_id', user.id);
+        if (!error) loadHistory();
+      }));
+    }
+
+    async function loadHistory() {
+      if (!user || !sb) { history = []; renderHistory(); return; }
+      const { data, error } = await sb.from('summaries').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) { history = data; renderHistory(); }
+    }
+
+    function paceFiveSec(doneRef) {
+      const stages = ['Reading clauses...', 'Checking terms & fees...', 'Spotting risks...', 'Formatting summary...'];
+      const t0 = Date.now();
+      return new Promise((res) => {
+        const iv = setInterval(() => {
+          const el = Date.now() - t0;
+          document.getElementById('load-bar').style.width = `${Math.min(96, Math.max(10, Math.round((el / MIN_MS) * 95)))}%`;
+          document.getElementById('load-stage').textContent = stages[Math.min(3, Math.floor((el / MIN_MS) * 4))];
+          document.getElementById('load-timer').textContent = `${Math.max(0, (MIN_MS - el) / 1000).toFixed(1)}s`;
+          if (doneRef.done && el >= MIN_MS) { clearInterval(iv); document.getElementById('load-bar').style.width = '100%'; res(); }
+        }, 100);
+      });
+    }
+
+    async function runSummarise() {
+      const text = (document.getElementById('contract-text')?.value || '').trim();
+      if (text.length < 10) { shake('ws-card'); alert('Enter at least 10 characters.'); return; }
+      if (text.length > MAX_CHARS) { shake('ws-card'); alert('Document exceeds 30,000 characters.'); return; }
+      const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
+      if (!token) { openAuth('in'); return; }
+
+      showView('loading');
+      const doneRef = { done: false };
+      const timer = paceFiveSec(doneRef);
+      try {
+        const res = await fetch('/api/summarise', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ text })
+        });
+        const raw = await res.text();
+        let data; try { data = JSON.parse(raw); } catch { throw new Error(`Bad response (${res.status})`); }
+        if (!res.ok) throw new Error(data.error || 'Failed to summarise');
+        doneRef.done = true; await timer;
+        const p = data.parsed || data;
+        if (user && sb) {
+          await sb.from('summaries').insert({ user_id: user.id, title: p.title || 'Contract Summary', executive_summary: p.detailedParagraph || p.executiveSummary || '', boxes: p.boxes || null }).catch(() => {});
+          await loadHistory();
+        }
+        renderResult(p, user ? 'Saved' : '', 'para');
+        showView('results');
+      } catch (e) {
+        doneRef.done = true; await timer;
+        showView('workspace'); shake('ws-card'); alert(e.message || 'Error summarising.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const ta = document.getElementById('contract-text');
+      const updCount = () => { document.getElementById('char-count').textContent = `${(ta?.value.length || 0).toLocaleString()} / 30,000`; };
+      ta?.addEventListener('input', updCount);
+
+      document.getElementById('menu-btn')?.addEventListener('click', (e) => { e.stopPropagation(); syncMenu(); document.getElementById('menu-drop')?.classList.toggle('hidden'); });
+      document.addEventListener('click', (e) => { if (!document.getElementById('menu-drop')?.contains(e.target) && !document.getElementById('menu-btn')?.contains(e.target)) closeMenu(); });
+      document.querySelectorAll('.nav-go').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+      document.getElementById('brand-btn')?.addEventListener('click', () => showView(user ? 'workspace' : 'welcome'));
+
+      document.getElementById('w-signup')?.addEventListener('click', () => openAuth('up'));
+      document.getElementById('w-login')?.addEventListener('click', () => openAuth('in'));
+      document.getElementById('menu-signup')?.addEventListener('click', () => openAuth('up'));
+      document.getElementById('menu-login')?.addEventListener('click', () => openAuth('in'));
+      document.getElementById('close-auth')?.addEventListener('click', () => document.getElementById('auth-modal')?.classList.add('hidden'));
+      document.getElementById('tab-in')?.addEventListener('click', () => setTab('in'));
+      document.getElementById('tab-up')?.addEventListener('click', () => setTab('up'));
+      document.getElementById('go-forgot')?.addEventListener('click', () => setTab('fg'));
+      document.getElementById('back-in')?.addEventListener('click', () => setTab('in'));
+
+      document.getElementById('photo-btn')?.addEventListener('click', () => document.getElementById('photo-input')?.click());
+      document.getElementById('pdf-btn')?.addEventListener('click', () => document.getElementById('pdf-input')?.click());
+      document.getElementById('photo-input')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        document.getElementById('ws-status').textContent = 'Reading photo...';
+        try {
+          const { data } = await window.Tesseract.recognize(f, 'eng');
+          if (!data?.text?.trim()) throw new Error('No text found.');
+          ta.value = data.text.trim().slice(0, MAX_CHARS); updCount();
+          document.getElementById('ws-status').textContent = 'Photo loaded';
+        } catch (err) { document.getElementById('ws-status').textContent = 'Ready'; shake('ws-card'); alert(err.message); }
+        e.target.value = '';
+      });
+      document.getElementById('pdf-input')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        document.getElementById('ws-status').textContent = 'Reading PDF...';
+        try {
+          const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+          const pages = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const c = await (await pdf.getPage(p)).getTextContent();
+            const t = c.items.map((x) => x.str).join(' ').trim();
+            if (t) pages.push(t);
+          }
+          if (!pages.length) throw new Error('No text found.');
+          ta.value = pages.join('\n\n').slice(0, MAX_CHARS); updCount();
+          document.getElementById('ws-status').textContent = 'PDF loaded';
+        } catch (err) { document.getElementById('ws-status').textContent = 'Ready'; shake('ws-card'); alert(err.message); }
+        e.target.value = '';
+      });
+
+      document.getElementById('paste-btn')?.addEventListener('click', async () => {
+        try { const c = await navigator.clipboard?.readText(); if (c?.trim()) { ta.value = c.trim().slice(0, MAX_CHARS); updCount(); } } catch {}
+        ta?.focus();
+      });
+      document.getElementById('clear-btn')?.addEventListener('click', () => { if (ta) { ta.value = ''; updCount(); } document.getElementById('ws-status').textContent = 'Ready'; });
+      document.getElementById('sum-btn')?.addEventListener('click', runSummarise);
+      document.getElementById('new-sum-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('m-para')?.addEventListener('click', () => setMode('para'));
+      document.getElementById('m-boxes')?.addEventListener('click', () => setMode('boxes'));
+
+      document.getElementById('copy-btn')?.addEventListener('click', async () => {
+        if (!currentRes) return;
+        const out = viewMode === 'boxes'
+          ? [currentRes.title, '', ...BOXES.map(([k, n, l]) => `${n}. ${l}\n${currentRes.boxes[k]}\n`)].join('\n')
+          : `${currentRes.title}\n\n${currentRes.para}`;
+        try { await navigator.clipboard.writeText(out); const b = document.getElementById('copy-btn'); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); } catch { alert('Copy manually.'); }
+      });
+
+      document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('in-email').value.trim(), password: document.getElementById('in-pass').value });
+        if (error) return setMsg(error.message, true);
+        user = data.user; syncMenu(); await syncAccount(); await loadHistory();
+        document.getElementById('auth-modal').classList.add('hidden'); showView('workspace');
+      });
+
+      document.getElementById('signup-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const { data, error } = await sb.auth.signUp({ email: document.getElementById('up-email').value.trim(), password: document.getElementById('up-pass').value });
+        if (error) return setMsg(error.message, true);
+        if (data.session && data.user) {
+          user = data.user; syncMenu(); await syncAccount(); await loadHistory();
+          document.getElementById('auth-modal').classList.add('hidden'); showView('workspace');
+        } else { setMsg('Check your email to confirm, then log in.', false); }
+      });
+
+      document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('fg-email').value.trim();
+        const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const d = await res.json();
+        if (!res.ok) return setMsg(d.error || 'Failed to send code.', true);
+        resetEmail = email; document.getElementById('forgot-step2').classList.remove('hidden'); setMsg(d.message || 'Code sent.', false);
+      });
+
+      document.getElementById('fg-verify')?.addEventListener('click', async () => {
+        const email = resetEmail || document.getElementById('fg-email').value.trim();
+        const token = document.getElementById('fg-code').value.trim();
+        const password = document.getElementById('fg-newpass').value;
+        const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
+        if (vErr) return setMsg(vErr.message, true);
+        const { error: uErr } = await sb.auth.updateUser({ password });
+        if (uErr) return setMsg(uErr.message, true);
+        user = (await sb.auth.getUser()).data?.user || user;
+        syncMenu(); await syncAccount(); await loadHistory();
+        setMsg('Password updated.', false);
+        setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); showView('workspace'); }, 700);
+      });
+
+      const doLogout = async () => { closeMenu(); await sb?.auth?.signOut(); user = null; history = []; syncMenu(); renderHistory(); await syncAccount(); showView('welcome'); };
+      document.getElementById('logout-btn')?.addEventListener('click', doLogout);
+      document.getElementById('acc-logout')?.addEventListener('click', doLogout);
+
+      if (sb?.auth) {
+        user = (await sb.auth.getSession()).data?.session?.user || null;
+        syncMenu(); await syncAccount();
+        if (user) { await loadHistory(); showView('workspace'); } else { renderHistory(); showView('welcome'); }
+      } else { showView('welcome'); }
+    });
+  </script>
+</body>
+</html>
