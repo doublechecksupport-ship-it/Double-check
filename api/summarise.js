@@ -20,14 +20,14 @@ function normalizeEightBoxes(parsed, fallbackSummaryText) {
   const sourceBoxes = parsed?.boxes && typeof parsed.boxes === 'object' ? parsed.boxes : {};
 
   const defaults = {
-    overview: parsed?.executiveSummary || fallbackSummaryText || 'No overview provided.',
-    obligations: 'Review primary duties and deliverables carefully before signing.',
-    payments: 'No explicit payment terms or fees were clearly specified.',
-    termAndDeadlines: 'Check effective dates, notice periods, and renewal windows.',
-    termination: 'Review termination rights, notice requirements, and early-exit consequences.',
-    liabilityAndRisk: 'Check liability caps, exclusions, and indemnity obligations.',
-    ipAndData: 'Verify ownership of created work, confidentiality rules, and data handling.',
-    redFlags: 'Confirm ambiguous wording, auto-renewals, or one-sided terms with a qualified lawyer.'
+    overview: parsed?.executiveSummary || parsed?.detailedParagraph || fallbackSummaryText || 'No overview provided.',
+    obligations: 'Review primary duties, deliverables, and performance standards before signing.',
+    payments: 'Verify amounts, billing intervals, deposits, late fees, and refund rules.',
+    termAndDeadlines: 'Check start dates, fixed terms, renewal cutoffs, and notice windows.',
+    termination: 'Review termination triggers, notice periods, and early-exit consequences.',
+    liabilityAndRisk: 'Check liability caps, exclusions, indemnities, and risk allocation.',
+    ipAndData: 'Verify intellectual property ownership, confidentiality rules, and data handling.',
+    redFlags: 'Confirm ambiguous wording, auto-renewals, or one-sided terms carefully.'
   };
 
   const normalized = {};
@@ -151,7 +151,8 @@ export default async function handler(req, res) {
               'You are an expert legal AI assistant. Analyze the provided legal text and return ONLY valid JSON with this exact structure:',
               '{',
               '  "title": "Concise title of the agreement",',
-              '  "executiveSummary": "Clear 2-3 sentence plain-English overview",',
+              '  "detailedParagraph": "One tight, high-signal paragraph packed with concrete facts, figures, dates, obligations, renewal/termination rules, and risks—zero filler or fluff.",',
+              '  "executiveSummary": "Same high-signal paragraph as detailedParagraph",',
               '  "boxes": {',
               '    "overview": "What this agreement is and who the parties are",',
               '    "obligations": "Key responsibilities, deliverables, and ongoing duties",',
@@ -190,7 +191,7 @@ export default async function handler(req, res) {
     } catch {
       rawParsed = {
         title: 'Legal Contract Summary',
-        executiveSummary: content || 'Summary generated successfully.'
+        detailedParagraph: content || 'Summary generated successfully.'
       };
     }
 
@@ -199,13 +200,15 @@ export default async function handler(req, res) {
       ? rawParsed.title.trim()
       : 'Legal Contract Summary';
 
-    const executiveSummary = typeof rawParsed.executiveSummary === 'string' && rawParsed.executiveSummary.trim()
-      ? rawParsed.executiveSummary.trim()
-      : boxes.overview;
+    const detailedParagraph =
+      (typeof rawParsed.detailedParagraph === 'string' && rawParsed.detailedParagraph.trim()) ||
+      (typeof rawParsed.executiveSummary === 'string' && rawParsed.executiveSummary.trim()) ||
+      boxes.overview;
 
     const parsed = {
       title,
-      executiveSummary,
+      detailedParagraph,
+      executiveSummary: detailedParagraph,
       boxes
     };
 
