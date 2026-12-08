@@ -5,6 +5,46 @@ const ALLOWED_ORIGINS = [
 
 const MAX_CONTRACT_CHARS = 30000;
 
+const BOX_KEYS = [
+  'overview',
+  'obligations',
+  'payments',
+  'termAndDeadlines',
+  'termination',
+  'liabilityAndRisk',
+  'ipAndData',
+  'redFlags'
+];
+
+function normalizeEightBoxes(parsed, fallbackSummaryText) {
+  const sourceBoxes = parsed?.boxes && typeof parsed.boxes === 'object' ? parsed.boxes : {};
+
+  const defaults = {
+    overview: parsed?.executiveSummary || fallbackSummaryText || 'No overview provided.',
+    obligations: 'Review primary duties and deliverables carefully before signing.',
+    payments: 'No explicit payment terms or fees were clearly specified.',
+    termAndDeadlines: 'Check effective dates, notice periods, and renewal windows.',
+    termination: 'Review termination rights, notice requirements, and early-exit consequences.',
+    liabilityAndRisk: 'Check liability caps, exclusions, and indemnity obligations.',
+    ipAndData: 'Verify ownership of created work, confidentiality rules, and data handling.',
+    redFlags: 'Confirm ambiguous wording, auto-renewals, or one-sided terms with a qualified lawyer.'
+  };
+
+  const normalized = {};
+  for (const key of BOX_KEYS) {
+    const val = sourceBoxes[key];
+    if (Array.isArray(val)) {
+      normalized[key] = val.filter(Boolean).join(' ');
+    } else if (typeof val === 'string' && val.trim()) {
+      normalized[key] = val.trim();
+    } else {
+      normalized[key] = defaults[key];
+    }
+  }
+
+  return normalized;
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin;
   if (ALLOWED_ORIGINS.includes(origin)) {
@@ -56,7 +96,7 @@ export default async function handler(req, res) {
 
     const { text } = req.body || {};
     if (typeof text !== 'string' || text.trim().length < 10) {
-      return res.status(400).json({ error: 'Please provide valid contract text to summarize (minimum 10 characters).' });
+      return res.status(400).json({ error: 'Please provide valid contract text to summarise (minimum 10 characters).' });
     }
 
     if (text.length > MAX_CONTRACT_CHARS) {
@@ -107,7 +147,23 @@ export default async function handler(req, res) {
         messages: [
           {
             role: 'system',
-            content: 'You are an expert legal AI assistant. Analyze the provided legal text and return a JSON object with two fields: "title" (a concise professional title for the agreement) and "executiveSummary" (a clear, plain-English summary outlining key obligations, risks, and terms). Return ONLY valid JSON.'
+            content: [
+              'You are an expert legal AI assistant. Analyze the provided legal text and return ONLY valid JSON with this exact structure:',
+              '{',
+              '  "title": "Concise title of the agreement",',
+              '  "executiveSummary": "Clear 2-3 sentence plain-English overview",',
+              '  "boxes": {',
+              '    "overview": "What this agreement is and who the parties are",',
+              '    "obligations": "Key responsibilities, deliverables, and ongoing duties",',
+              '    "payments": "Fees, billing schedule, deposits, late charges, or refunds",',
+              '    "termAndDeadlines": "Duration, start date, auto-renewal, and notice deadlines",',
+              '    "termination": "How either party can end the agreement and early exit rules",',
+              '    "liabilityAndRisk": "Liability caps, indemnities, disclaimers, and risk allocation",',
+              '    "ipAndData": "Intellectual property ownership, confidentiality, and data protection",',
+              '    "redFlags": "Unusual clauses, strict penalties, or points to double check"',
+              '  }',
+              '}'
+            ].join('\n')
           },
           {
             role: 'user',
@@ -115,7 +171,7 @@ export default async function handler(req, res) {
           }
         ],
         response_format: { type: 'json_object' },
-        temperature: 0.3
+        temperature: 0.25
       })
     });
 
@@ -126,17 +182,32 @@ export default async function handler(req, res) {
     }
 
     const aiData = await aiResponse.json();
-    const content = aiData.choices?.[0]?.message?.content;
+    const content = aiData.choices?.[0]?.message?.content || '';
 
-    let parsed;
+    let rawParsed = {};
     try {
-      parsed = JSON.parse(content);
-    } catch (e) {
-      parsed = {
+      rawParsed = JSON.parse(content);
+    } catch {
+      rawParsed = {
         title: 'Legal Contract Summary',
         executiveSummary: content || 'Summary generated successfully.'
       };
     }
+
+    const boxes = normalizeEightBoxes(rawParsed, content);
+    const title = typeof rawParsed.title === 'string' && rawParsed.title.trim()
+      ? rawParsed.title.trim()
+      : 'Legal Contract Summary';
+
+    const executiveSummary = typeof rawParsed.executiveSummary === 'string' && rawParsed.executiveSummary.trim()
+      ? rawParsed.executiveSummary.trim()
+      : boxes.overview;
+
+    const parsed = {
+      title,
+      executiveSummary,
+      boxes
+    };
 
     return res.status(200).json({ parsed });
 
