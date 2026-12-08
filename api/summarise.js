@@ -1,5 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
-
 const ALLOWED_ORIGINS = [
   'https://double-check-kohl.vercel.app',
   'http://localhost:3000'
@@ -38,16 +36,21 @@ export default async function handler(req, res) {
     const supabaseUrl = process.env.SUPABASE_URL || 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
+    const supabaseHeaders = {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${token}`
+    };
+
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: supabaseHeaders
     });
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
+    if (!userRes.ok) {
+      return res.status(401).json({ error: 'Unauthorized session' });
+    }
+
+    const user = await userRes.json();
+    if (!user || !user.id) {
       return res.status(401).json({ error: 'Unauthorized session' });
     }
 
@@ -62,26 +65,29 @@ export default async function handler(req, res) {
       });
     }
 
-    const [{ data: profile }, { count: summaryCount, error: countError }] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle(),
-      supabase
-        .from('summaries')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', user.id)
+    const [profileRes, summariesRes] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=*`, {
+        headers: supabaseHeaders
+      }),
+      fetch(`${supabaseUrl}/rest/v1/summaries?user_id=eq.${user.id}&select=id`, {
+        headers: supabaseHeaders
+      })
     ]);
 
-    if (!countError && typeof summaryCount === 'number') {
-      const planName = String(profile?.plan || profile?.tier || 'basic').toLowerCase();
-      const maxBoxes = Number(profile?.box_limit) || (planName.includes('team') || planName.includes('pro') ? 8 : 4);
+    const profiles = profileRes.ok ? await profileRes.json() : [];
+    const profile = Array.isArray(profiles) ? profiles[0] : null;
 
-      if (summaryCount >= maxBoxes) {
-        return res.status(403).json({
-          error: `You have reached your ${maxBoxes}-box storage limit. Delete an existing summary or upgrade your plan to generate more.`
-        });
+    if (summariesRes.ok) {
+      const summaries = await summariesRes.json();
+      if (Array.isArray(summaries)) {
+        const planName = String(profile?.plan || profile?.tier || 'basic').toLowerCase();
+        const maxBoxes = Number(profile?.box_limit) || (planName.includes('team') || planName.includes('pro') ? 8 : 4);
+
+        if (summaries.length >= maxBoxes) {
+          return res.status(403).json({
+            error: `You have reached your ${maxBoxes}-box storage limit. Delete an existing summary or upgrade your plan to generate more.`
+          });
+        }
       }
     }
 
