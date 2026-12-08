@@ -6,19 +6,22 @@
   <title>Double Check - AI Legal Document Summariser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg-page: #f8fafc;
+      --bg-page: #f4f6f9;
       --bg-surface: #ffffff;
-      --bg-muted: #f1f5f9;
-      --ink-primary: #0f172a;
-      --ink-secondary: #475569;
+      --bg-muted: #eef2f6;
+      --ink-primary: #0b1120;
+      --ink-secondary: #334155;
       --ink-muted: #64748b;
-      --border-subtle: #e2e8f0;
-      --accent-blue: #2563eb;
-      --accent-blue-hover: #1d4ed8;
+      --border-subtle: #dbe2ea;
+      --navy-deep: #0f2957;
+      --navy-darker: #091b3b;
+      --accent-blue: #1d4ed8;
+      --accent-blue-hover: #1e40af;
       --accent-blue-soft: #eff6ff;
-      --accent-blue-border: #bfdbfe;
     }
 
     body {
@@ -35,24 +38,36 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(11, 17, 32, 0.04);
     }
 
     .box-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-top: 3px solid var(--accent-blue);
+      border-top: 3px solid var(--navy-deep);
       border-radius: 14px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .box-card:hover {
       border-color: #93c5fd;
-      border-top-color: var(--accent-blue-hover);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+      border-top-color: var(--accent-blue);
+      box-shadow: 0 4px 12px rgba(15, 41, 87, 0.06);
     }
 
-    .btn-primary-blue {
+    .btn-navy {
+      background: var(--navy-deep);
+      color: #ffffff;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-darker);
+    }
+
+    .btn-blue {
       background: var(--accent-blue);
       color: #ffffff;
       border-radius: 10px;
@@ -60,23 +75,11 @@
       cursor: pointer;
     }
 
-    .btn-primary-blue:hover {
+    .btn-blue:hover {
       background: var(--accent-blue-hover);
     }
 
-    .btn-dark {
-      background: var(--ink-primary);
-      color: #ffffff;
-      border-radius: 10px;
-      transition: background-color 0.15s ease;
-      cursor: pointer;
-    }
-
-    .btn-dark:hover {
-      background: #1e293b;
-    }
-
-    .btn-ghost-gray {
+    .btn-gray {
       background: var(--bg-surface);
       color: var(--ink-primary);
       border: 1px solid var(--border-subtle);
@@ -85,31 +88,39 @@
       cursor: pointer;
     }
 
-    .btn-ghost-gray:hover {
+    .btn-gray:hover {
       background: var(--bg-muted);
       border-color: #cbd5e1;
     }
 
-    .nav-pill {
-      border-radius: 9px;
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .menu-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: left;
       transition: background-color 0.15s ease, color 0.15s ease;
       cursor: pointer;
     }
 
-    .nav-pill.active {
+    .menu-item-btn:hover {
       background: var(--accent-blue-soft);
-      color: var(--accent-blue);
-      font-weight: 600;
-    }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
+      color: var(--navy-deep);
     }
 
     @keyframes fadeIn {
@@ -128,136 +139,96 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-blue-700 selection:text-white">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="top-bar px-4 sm:px-6 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden btn-ghost-gray p-2 text-slate-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+  <!-- TOP HEADER: DARK BLUE LOGO + NAME ON LEFT, THREE-LINE MENU ON RIGHT -->
+  <header class="top-header px-4 sm:px-6 py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-4 relative">
 
-        <button id="nav-brand" type="button" class="flex items-center gap-2.5 text-left cursor-pointer">
-          <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-            DC
-          </span>
-          <span class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
-            Double <span class="text-blue-600">Check</span>
-          </span>
-        </button>
-      </div>
+      <!-- LEFT SIDE: DARK BLUE LOGO IMAGE + BRAND NAME -->
+      <button id="header-brand-btn" type="button" class="flex items-center gap-3 text-left cursor-pointer">
+        <img id="header-logo-img" alt="Double Check Logo" class="hidden w-9 h-9 rounded-lg object-cover border border-slate-300 bg-[#0f2957]" />
+        <span id="header-logo-fallback" class="w-9 h-9 rounded-lg bg-[#0f2957] text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
+          DC
+        </span>
+        <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-950">
+          Double Check
+        </span>
+      </button>
 
-      <!-- DESKTOP MENU -->
-      <nav class="hidden lg:flex items-center gap-1.5">
-        <button data-nav="landing" type="button" class="nav-link nav-pill px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-          Home
-        </button>
-        <button data-nav="workspace" type="button" class="nav-link nav-pill px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-          Workspace
-        </button>
-        <button data-nav="history" type="button" class="nav-link nav-pill px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-          Past Summaries
-        </button>
-        <button data-nav="account" type="button" class="nav-link nav-pill px-3 py-1.5 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-          Account
-        </button>
-      </nav>
+      <!-- RIGHT SIDE: THREE-LINE HAMBURGER MENU -->
+      <button id="hamburger-btn" type="button" aria-label="Open Navigation Menu" aria-expanded="false" class="btn-gray w-10 h-10 flex flex-col items-center justify-center gap-1.5 text-slate-900">
+        <span class="w-5 h-0.5 bg-slate-900 rounded-full"></span>
+        <span class="w-5 h-0.5 bg-slate-900 rounded-full"></span>
+        <span class="w-5 h-0.5 bg-slate-900 rounded-full"></span>
+      </button>
 
-      <!-- AUTH ACTIONS -->
-      <div class="flex items-center gap-2">
-        <div id="nav-logged-out" class="flex items-center gap-2">
-          <button id="nav-login-btn" type="button" class="btn-ghost-gray px-3.5 py-1.5 text-sm font-medium">
-            Sign In
+      <!-- DROP-DOWN MENU -->
+      <div id="dropdown-menu" class="hidden absolute right-0 top-13 w-64 surface-card p-2 z-50 shadow-lg border border-slate-200 animate-fade-in">
+        <div class="space-y-0.5">
+          <button data-nav="workspace" type="button" class="menu-item-btn">
+            <span>Workspace</span>
+            <span class="text-[11px] font-semibold text-blue-700">Summarise</span>
           </button>
-          <button id="nav-signup-btn" type="button" class="btn-primary-blue px-4 py-1.5 text-sm font-medium">
-            Get Started
+          <button data-nav="account" type="button" class="menu-item-btn">
+            <span>Your Account</span>
           </button>
-        </div>
-
-        <div id="nav-logged-in" class="hidden items-center gap-2.5">
-          <span id="nav-account-email" class="hidden xl:inline text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md"></span>
-          <button id="nav-logout-btn" type="button" class="btn-dark px-3.5 py-1.5 text-sm font-medium">
-            Logout
+          <button data-nav="history" type="button" class="menu-item-btn">
+            <span>Past Contracts</span>
+            <span id="menu-history-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
+          </button>
+          <button data-nav="terms" type="button" class="menu-item-btn">
+            <span>Terms of Conditions</span>
+          </button>
+          <button data-nav="instructions" type="button" class="menu-item-btn">
+            <span>Instructions</span>
+          </button>
+          <button data-nav="about" type="button" class="menu-item-btn">
+            <span>About</span>
           </button>
         </div>
+
+        <div class="mt-2 pt-2 border-t border-slate-200">
+          <button id="menu-logout-btn" type="button" class="menu-item-btn text-red-600 hover:bg-red-50 hover:text-red-700">
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
+
     </div>
   </header>
 
-  <!-- MOBILE DRAWER MENU -->
-  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
-    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
-    <aside class="relative w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 p-5 flex flex-col justify-between z-10 animate-fade-in">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-          <span class="font-bold text-slate-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs flex items-center justify-center">DC</span>
-            Menu
-          </span>
-          <button id="close-mobile-drawer-btn" type="button" class="text-slate-500 hover:text-slate-900 text-sm px-2 py-1 cursor-pointer">
-            ✕
-          </button>
-        </div>
-        <div class="flex flex-col gap-1">
-          <button data-nav="landing" type="button" class="nav-link nav-pill w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-            Home Page
-          </button>
-          <button data-nav="workspace" type="button" class="nav-link nav-pill w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-            Summarise Workspace
-          </button>
-          <button data-nav="history" type="button" class="nav-link nav-pill w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-            Past Contract Summaries
-          </button>
-          <button data-nav="account" type="button" class="nav-link nav-pill w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-            Account &amp; Plan
-          </button>
-        </div>
-      </div>
-
-      <div id="mobile-auth-footer" class="pt-4 border-t border-slate-200 space-y-2">
-        <button id="mobile-logout-btn" type="button" class="hidden btn-dark w-full py-2 text-sm font-medium">
-          Logout
-        </button>
-      </div>
-    </aside>
-  </div>
-
-  <!-- AUTH MODAL (SIGN IN / SIGN UP / RESET PASSWORD) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <!-- AUTH MODAL (LOG IN / SIGN UP / FORGOT PASSWORD) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4">
     <div class="surface-card w-full max-w-md p-6 sm:p-7 animate-fade-in relative">
       <div class="flex items-center justify-between mb-4">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Double Check</p>
-          <h2 id="modal-title" class="text-xl font-bold text-slate-900 mt-0.5">Sign In</h2>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Double Check</p>
+          <h2 id="modal-title" class="text-xl font-bold text-slate-950 mt-0.5">Log In</h2>
         </div>
-        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-sm cursor-pointer">
+        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 text-sm cursor-pointer">
           ✕
         </button>
       </div>
 
-      <!-- AUTH TABS -->
       <div id="auth-tab-container" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-4">
-        <button id="tab-login" type="button" class="py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
-          Sign In
+        <button id="tab-login" type="button" class="py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-950 shadow-2xs transition cursor-pointer">
+          Log In
         </button>
-        <button id="tab-signup" type="button" class="py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          Create Account
+        <button id="tab-signup" type="button" class="py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-950 transition cursor-pointer">
+          Sign Up
         </button>
       </div>
 
-      <!-- MODAL STATUS BANNER -->
       <div id="modal-msg-banner" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border"></div>
 
-      <!-- SIGN IN FORM -->
+      <!-- LOG IN FORM -->
       <form id="form-login" class="space-y-4">
         <div>
           <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Email Address
           </label>
-          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
         </div>
 
         <div>
@@ -265,15 +236,16 @@
             <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Password
             </label>
-            <button id="forgot-password-link" type="button" class="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer">
+            <button id="forgot-password-link" type="button" class="text-xs font-medium text-blue-700 hover:underline cursor-pointer">
               Forgot password?
             </button>
           </div>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
         </div>
 
-        <button id="login-submit-btn" type="submit" class="btn-primary-blue w-full py-2.5 text-sm font-semibold">
-          Sign In
+        <button id="login-submit-btn" type="button" onclick="document.getElementById('form-login').requestSubmit()" class="hidden"></button>
+        <button id="login-submit-btn-real" type="submit" class="btn-navy w-full py-2.5 text-sm font-semibold">
+          Log In
         </button>
       </form>
 
@@ -283,30 +255,30 @@
           <label for="signup-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Email Address
           </label>
-          <input id="signup-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+          <input id="signup-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
         </div>
 
         <div>
           <label for="signup-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
             Password (At Least 6 Characters)
           </label>
-          <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+          <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
         </div>
 
         <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
-          <input id="signup-terms-checkbox" type="checkbox" required class="mt-0.5 rounded border-slate-300 text-blue-600" />
-          <span>I agree to use Double Check for informational contract summaries and accept the Terms of Service.</span>
+          <input id="signup-terms-checkbox" type="checkbox" required class="mt-0.5 rounded border-slate-300 text-blue-700" />
+          <span>I agree to the Terms of Conditions and understand summaries are for informational purposes only.</span>
         </label>
 
-        <button id="signup-submit-btn" type="submit" class="btn-primary-blue w-full py-2.5 text-sm font-semibold">
-          Create Account
+        <button id="signup-submit-btn" type="submit" class="btn-navy w-full py-2.5 text-sm font-semibold">
+          Sign Up
         </button>
       </form>
 
-      <!-- FORGOT PASSWORD / RESET FLOW -->
+      <!-- FORGOT PASSWORD FLOW -->
       <div id="form-forgot" class="hidden space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Enter your account email to receive a reset code. Enter the code and your new password right here in this window.
+          Enter your email to receive a reset code, then enter the code and your new password right here.
         </p>
 
         <form id="forgot-request-form" class="space-y-3">
@@ -314,10 +286,10 @@
             <label for="forgot-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Email Address
             </label>
-            <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
           </div>
 
-          <button id="forgot-submit-btn" type="submit" class="btn-primary-blue w-full py-2.5 text-sm font-semibold">
+          <button id="forgot-submit-btn" type="submit" class="btn-navy w-full py-2.5 text-sm font-semibold">
             Send Reset Code
           </button>
         </form>
@@ -327,269 +299,342 @@
             <label for="reset-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               Reset Code
             </label>
-            <input id="reset-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter reset code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-mono tracking-widest text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="reset-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter reset code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-lg font-mono tracking-widest text-slate-950 focus:outline-none focus:border-blue-700" />
           </div>
 
           <div>
             <label for="reset-new-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
               New Password
             </label>
-            <input id="reset-new-password" type="password" minlength="6" placeholder="Enter a new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-blue-600" />
+            <input id="reset-new-password" type="password" minlength="6" placeholder="Enter a new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-950 focus:outline-none focus:border-blue-700" />
           </div>
 
-          <button id="verify-otp-submit-btn" type="button" class="btn-primary-blue w-full py-2.5 text-sm font-semibold">
+          <button id="verify-otp-submit-btn" type="button" class="btn-navy w-full py-2.5 text-sm font-semibold">
             Verify Code &amp; Update Password
           </button>
         </div>
 
-        <button id="back-to-login-btn" type="button" class="w-full py-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer">
-          ← Back to Sign In
+        <button id="back-to-login-btn" type="button" class="w-full py-1.5 text-xs font-medium text-slate-500 hover:text-slate-950 cursor-pointer">
+          ← Back to Log In
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MAIN SHELL (SIDEBAR + CONTENT) -->
-  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
 
-    <!-- DESKTOP LEFT MENU SIDEBAR -->
-    <aside class="hidden lg:block lg:col-span-3 surface-card p-4 space-y-4 sticky top-20">
-      <div class="space-y-1">
-        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Navigation</p>
-        <button data-nav="landing" type="button" class="nav-link nav-pill w-full flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-          <span>Home</span>
-        </button>
-        <button data-nav="workspace" type="button" class="nav-link nav-pill w-full flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-          <span>Workspace</span>
-          <span class="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">8-Box</span>
-        </button>
-        <button data-nav="history" type="button" class="nav-link nav-pill w-full flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-          <span>Past Summaries</span>
-          <span id="sidebar-history-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
-        </button>
-        <button data-nav="account" type="button" class="nav-link nav-pill w-full flex items-center justify-between px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
-          <span>Account</span>
-        </button>
-      </div>
-
-      <div class="pt-4 border-t border-slate-200 space-y-2">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Plan</p>
-          <p id="sidebar-plan-label" class="text-sm font-bold text-slate-900 mt-0.5">Free</p>
+    <!-- 1. WELCOME PAGE (SHOWN FIRST WHEN NOT LOGGED IN) -->
+    <section id="view-welcome" class="hidden space-y-6 animate-fade-in">
+      <div class="surface-card p-6 sm:p-10 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-[#0f2957]"></span>
+          Welcome to Double Check
         </div>
-        <button id="sidebar-logout-btn" type="button" class="hidden btn-ghost-gray w-full py-2 text-xs font-semibold text-slate-700">
-          Logout
-        </button>
-      </div>
-    </aside>
 
-    <!-- MAIN VIEWPORT -->
-    <main class="lg:col-span-9 space-y-6">
-
-      <!-- HOME / LANDING VIEW -->
-      <section id="view-landing" class="space-y-8 animate-fade-in">
-        <div class="surface-card p-6 sm:p-10 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
-            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-            8-Box Legal Contract Breakdown
-          </div>
-
-          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
-            Read any contract in plain English with an <span class="text-blue-600">8-box breakdown</span>.
+        <div class="space-y-3">
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 leading-tight">
+            Understand contracts clearly before you sign.
           </h1>
-
           <p class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
-            Paste terms, agreements, or contracts to turn dense legal clauses into eight structured boxes covering obligations, payments, deadlines, termination, liability, data, and red flags.
+            Double Check turns dense contracts, agreements, and policies into clear, high-signal breakdowns so you can spot key obligations, payments, deadlines, and risks fast.
           </p>
-
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button id="hero-get-started-btn" type="button" class="btn-primary-blue px-6 py-2.5 text-sm font-semibold">
-              Get Started Free
-            </button>
-            <button id="hero-open-workspace-btn" type="button" class="btn-ghost-gray px-6 py-2.5 text-sm font-semibold">
-              Open Workspace
-            </button>
-            <button id="hero-history-btn" type="button" class="px-4 py-2.5 text-sm font-medium text-blue-600 hover:text-blue-700 cursor-pointer">
-              View Past Summaries →
-            </button>
-          </div>
         </div>
 
-        <!-- PRICING CARDS -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="surface-card p-6 flex flex-col justify-between space-y-6">
-            <div class="space-y-2.5">
-              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Starter</p>
-              <div class="text-3xl font-bold text-slate-900">Free</div>
-              <p class="text-sm text-slate-600">Structured 8-box contract summaries and saved history.</p>
-              <ul class="space-y-2 text-sm text-slate-600 pt-2">
-                <li>• Full 8-Box Breakdown on Every Contract</li>
-                <li>• Past Contract Summaries History</li>
-                <li>• Instant Web Workspace</li>
-              </ul>
-            </div>
-            <button id="pricing-free-btn" type="button" class="btn-ghost-gray w-full py-2.5 text-sm font-semibold">
-              Start Free
-            </button>
-          </div>
-
-          <div class="surface-card p-6 flex flex-col justify-between space-y-6 border-blue-200">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Pro</p>
-                <span class="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full">Higher Limit</span>
-              </div>
-              <div class="text-3xl font-bold text-slate-900">£9 <span class="text-sm font-normal text-slate-500">/ month</span></div>
-              <p class="text-sm text-slate-600">Expanded saved summary box capacity for frequent contract reviews.</p>
-              <ul class="space-y-2 text-sm text-slate-600 pt-2">
-                <li>• Everything in Starter</li>
-                <li>• Up to 8 Saved Summary Boxes</li>
-                <li>• Faster Clause Review Workflow</li>
-              </ul>
-            </div>
-            <button id="pricing-pro-btn" type="button" class="btn-primary-blue w-full py-2.5 text-sm font-semibold">
-              Choose Pro
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button id="welcome-signup-btn" type="button" class="btn-navy px-6 py-3 text-sm font-semibold">
+            Sign Up
+          </button>
+          <button id="welcome-login-btn" type="button" class="btn-gray px-6 py-3 text-sm font-semibold">
+            Log In
+          </button>
+          <button id="welcome-instructions-btn" type="button" class="px-3 py-2.5 text-sm font-medium text-blue-700 hover:underline cursor-pointer">
+            How Instructions Work →
+          </button>
         </div>
-      </section>
+      </div>
 
-      <!-- WORKSPACE VIEW -->
-      <section id="view-workspace" class="hidden space-y-5 animate-fade-in">
-        <div class="surface-card p-6 sm:p-8 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Workspace</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Contract Summariser</h2>
-              <p class="text-sm text-slate-500">Paste contract text below to generate an 8-box breakdown.</p>
-            </div>
-            <button id="load-sample-btn" type="button" class="btn-ghost-gray px-3.5 py-1.5 text-xs font-semibold text-blue-600">
-              Load Sample Contract
-            </button>
-          </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="surface-card p-5 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">What We Do</p>
+          <h2 class="text-base font-bold text-slate-950">Plain-English Clarity</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            We break down legal agreements from photos, PDFs, or pasted text into direct, practical language without filler.
+          </p>
+        </div>
 
+        <div class="surface-card p-5 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">How It Works</p>
+          <h2 class="text-base font-bold text-slate-950">Upload, Paste &amp; Review</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Upload a photo or PDF, or paste text directly in the workspace. Each document goes through a focused 5-second analysis.
+          </p>
+        </div>
+
+        <div class="surface-card p-5 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Key Functions</p>
+          <h2 class="text-base font-bold text-slate-950">Paragraph or 8-Box View</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Switch between a tight, detailed summary paragraph and an 8-box breakdown, and revisit past contracts anytime.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MAIN WORKSPACE PAGE (DEFAULT WHEN LOGGED IN) -->
+    <section id="view-workspace" class="hidden space-y-6 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="legal-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Contract or Agreement Text
-              </label>
-              <span id="char-counter" class="text-xs text-slate-400">0 / 30,000</span>
-            </div>
-            <textarea id="legal-text-input" rows="11" maxlength="30000" placeholder="Paste agreement, terms, or contract clauses here..." class="w-full p-4 rounded-xl border border-slate-300 bg-slate-50/50 text-sm text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-blue-600"></textarea>
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Workspace</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-950 mt-0.5">Summarise a Contract</h1>
+          </div>
+          <span id="file-status-badge" class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+            Photo, PDF, or Text
+          </span>
+        </div>
+
+        <!-- TOP ROW: TWO SMALL BUTTONS (UPLOAD PHOTO & UPLOAD PDF) -->
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+          <button id="upload-photo-btn" type="button" class="btn-gray px-3.5 py-2 text-xs font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#0f2957]"></span>
+            Upload Photo
+          </button>
+
+          <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+          <button id="upload-pdf-btn" type="button" class="btn-gray px-3.5 py-2 text-xs font-semibold flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-700"></span>
+            Upload PDF
+          </button>
+        </div>
+
+        <!-- BELOW THAT: BIG PASTE TEXT AREA / BUTTON -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="legal-text-input" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+              Paste Text
+            </label>
+            <span id="char-counter" class="text-xs text-slate-400">0 / 30,000</span>
           </div>
 
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <button id="clear-contract-btn" type="button" class="btn-ghost-gray px-4 py-2 text-xs font-semibold text-slate-600">
-              Clear
+          <button id="paste-text-focus-btn" type="button" class="btn-navy w-full py-4 px-5 text-sm sm:text-base font-semibold flex items-center justify-center gap-2 shadow-xs">
+            <span>Paste Text</span>
+            <span class="text-xs font-normal text-blue-200">(Click to paste from clipboard or type below)</span>
+          </button>
+
+          <textarea id="legal-text-input" rows="10" maxlength="30000" placeholder="Paste your contract text here, or use Upload Photo / Upload PDF above..." class="w-full p-4 rounded-xl border border-slate-300 bg-slate-50/70 text-sm text-slate-950 leading-relaxed focus:outline-none focus:bg-white focus:border-blue-700"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="clear-workspace-btn" type="button" class="btn-gray px-4 py-2 text-xs font-semibold text-slate-600">
+            Clear
+          </button>
+          <button id="summarise-btn" type="button" class="btn-blue px-6 py-3 text-sm font-semibold">
+            Summarise Contract
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LOADING VIEW (5-SECOND PACED ANALYSIS) -->
+    <section id="view-loading" class="hidden animate-fade-in">
+      <div class="surface-card p-10 sm:p-14 text-center space-y-4 max-w-xl mx-auto">
+        <div class="w-10 h-10 border-3 border-blue-100 border-t-[#0f2957] rounded-full animate-spin mx-auto"></div>
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold text-slate-950">Summarising Contract...</h2>
+          <p id="loading-stage-text" class="text-sm text-slate-600">Reading contract clauses and key obligations...</p>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden max-w-sm mx-auto">
+          <div id="loading-progress-bar" class="h-full bg-[#0f2957] transition-all duration-300" style="width: 10%;"></div>
+        </div>
+        <p id="loading-timer-text" class="text-xs font-medium text-slate-400">5.0s</p>
+      </div>
+    </section>
+
+    <!-- 4. RESULTS VIEW (PARAGRAPH TOGGLE + 8-BOX BREAKDOWN TOGGLE) -->
+    <section id="view-results" class="hidden space-y-6 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              Summary Ready
+            </span>
+            <h1 id="doc-title-heading" class="text-2xl font-bold text-slate-950 pt-1">Contract Summary</h1>
+            <p id="results-saved-badge" class="text-xs text-slate-500"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copy-summary-btn" type="button" class="btn-gray px-3.5 py-2 text-xs font-semibold">
+              Copy Summary
             </button>
-            <button id="summarise-btn" type="button" class="btn-primary-blue px-6 py-2.5 text-sm font-semibold">
-              Generate 8-Box Summary
+            <button id="back-to-workspace-btn" type="button" class="btn-navy px-4 py-2 text-xs font-semibold">
+              New Summary
             </button>
           </div>
         </div>
-      </section>
 
-      <!-- LOADING VIEW -->
-      <section id="view-loading" class="hidden animate-fade-in">
-        <div class="surface-card p-10 text-center space-y-3">
-          <div class="w-8 h-8 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
-          <p class="text-base font-semibold text-slate-900">Analysing contract clauses into 8 boxes...</p>
-          <p class="text-sm text-slate-500">This usually takes just a few seconds.</p>
-        </div>
-      </section>
-
-      <!-- RESULTS VIEW (8-BOX BREAKDOWN) -->
-      <section id="view-results" class="hidden space-y-6 animate-fade-in">
-        <div class="surface-card p-6 sm:p-8 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="space-y-1">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
-                8-Box Breakdown
-              </span>
-              <h2 id="doc-title-heading" class="text-2xl font-bold text-slate-900 pt-1">Contract Summary</h2>
-              <p id="results-saved-badge" class="text-xs text-slate-500"></p>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button id="copy-summary-btn" type="button" class="btn-ghost-gray px-3.5 py-2 text-xs font-semibold">
-                Copy All
-              </button>
-              <button id="back-to-workspace-btn" type="button" class="btn-primary-blue px-4 py-2 text-xs font-semibold">
-                New Summary
-              </button>
-            </div>
-          </div>
-
-          <div id="summary-text" class="text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-4"></div>
-        </div>
-
-        <!-- 8 STRUCTURED BOXES GRID -->
-        <div id="eight-boxes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </section>
-
-      <!-- PAST SUMMARIES VIEW -->
-      <section id="view-history" class="hidden space-y-5 animate-fade-in">
-        <div class="surface-card p-6 sm:p-8 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Archive</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Past Contract Summaries</h2>
-              <p class="text-sm text-slate-500">Re-open saved breakdowns or remove old ones.</p>
-            </div>
-            <button id="history-new-btn" type="button" class="btn-primary-blue px-4 py-2 text-xs font-semibold">
-              + Summarise Contract
+        <!-- MODE SWITCHER: DETAILED PARAGRAPH vs 8-BOX BREAKDOWN -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">View Format</span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="mode-paragraph-btn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2957] text-white transition cursor-pointer">
+              Detailed Paragraph
+            </button>
+            <button id="mode-eight-boxes-btn" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 transition cursor-pointer">
+              8-Box Breakdown
             </button>
           </div>
-
-          <div id="history-list" class="space-y-3 pt-2">
-            <p class="text-sm text-slate-500">Sign in to view your saved contract summaries.</p>
-          </div>
         </div>
-      </section>
 
-      <!-- ACCOUNT VIEW -->
-      <section id="view-account" class="hidden space-y-5 animate-fade-in max-w-2xl">
-        <div class="surface-card p-6 sm:p-8 space-y-5">
+        <!-- PARAGRAPH VIEW -->
+        <div id="paragraph-view-container" class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+          <p id="summary-paragraph-text" class="text-sm sm:text-[15px] text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <!-- 8-BOX BREAKDOWN VIEW -->
+        <div id="eight-boxes-container" class="hidden pt-1">
+          <div id="eight-boxes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PAST CONTRACTS VIEW -->
+    <section id="view-history" class="hidden space-y-5 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Settings</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Account</h2>
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Archive</p>
+            <h1 class="text-2xl font-bold text-slate-950">Past Contracts</h1>
+            <p class="text-sm text-slate-500">Open any saved contract in Paragraph or 8-Box mode.</p>
+          </div>
+          <button id="history-workspace-btn" type="button" class="btn-navy px-4 py-2 text-xs font-semibold">
+            Back to Workspace
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3 pt-2">
+          <p class="text-sm text-slate-500">Loading past contracts...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. YOUR ACCOUNT PAGE (DETAILED YET CLEAN) -->
+    <section id="view-account" class="hidden space-y-5 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Account Overview</p>
+            <h1 class="text-2xl font-bold text-slate-950">Your Account</h1>
+          </div>
+          <button id="account-workspace-btn" type="button" class="btn-gray px-4 py-2 text-xs font-semibold">
+            Go to Workspace
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Account Email</p>
+            <p id="account-email-val" class="text-sm font-bold text-slate-950 break-all">—</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Registered Email</p>
-              <p id="account-user-email" class="text-sm font-semibold text-slate-900 break-all">—</p>
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Plan</p>
-              <p id="account-plan-status" class="text-sm font-semibold text-blue-600">Free</p>
-            </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Plan</p>
+            <p id="account-plan-val" class="text-sm font-bold text-blue-700">Free</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button id="account-back-btn" type="button" class="btn-ghost-gray px-4 py-2 text-xs font-semibold">
-              Back to Workspace
-            </button>
-            <button id="account-logout-btn" type="button" class="btn-dark px-4 py-2 text-xs font-semibold">
-              Logout
-            </button>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved Contracts</p>
+            <p id="account-saved-count-val" class="text-sm font-bold text-slate-950">0</p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Max Document Size</p>
+            <p class="text-sm font-bold text-slate-950">30,000 chars</p>
           </div>
         </div>
-      </section>
 
-    </main>
-  </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="text-sm font-bold text-slate-950">Session &amp; Security</h2>
+            <p class="text-xs text-slate-600">
+              Signed in with email authentication. Sign out when finished on shared devices.
+            </p>
+          </div>
+          <button id="account-logout-btn" type="button" class="btn-gray px-4 py-2 text-xs font-semibold text-red-600 border-red-200 hover:bg-red-50 shrink-0">
+            Logout
+          </button>
+        </div>
+      </div>
+    </section>
 
-  <!-- DISCLAIMER FOOTER -->
+    <!-- 7. INSTRUCTIONS PAGE -->
+    <section id="view-instructions" class="hidden space-y-5 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-5">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Guide</p>
+          <h1 class="text-2xl font-bold text-slate-950">Instructions</h1>
+        </div>
+
+        <ol class="space-y-3 text-sm text-slate-700 leading-relaxed list-decimal list-inside">
+          <li><strong>Load your contract:</strong> Click <strong>Upload Photo</strong> for an image of a contract, click <strong>Upload PDF</strong> for a PDF document, or click <strong>Paste Text</strong> and enter your text directly.</li>
+          <li><strong>Run the 5-second analysis:</strong> Click <strong>Summarise Contract</strong>. Double Check takes roughly 5 seconds to review the document thoroughly.</li>
+          <li><strong>Choose your view:</strong> Toggle between <strong>Detailed Paragraph</strong> (a tight, fact-packed summary without fluff) and <strong>8-Box Breakdown</strong> (eight structured categories).</li>
+          <li><strong>Revisit anytime:</strong> Open the top-right menu and select <strong>Past Contracts</strong> to view previously saved summaries.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 8. TERMS OF CONDITIONS PAGE -->
+    <section id="view-terms" class="hidden space-y-5 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Legal</p>
+          <h1 class="text-2xl font-bold text-slate-950">Terms of Conditions</h1>
+        </div>
+
+        <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+          <p><strong>1. Informational Purpose Only:</strong> Double Check generates AI-assisted contract summaries for informational and review-preparation purposes. It does not provide formal legal advice or create a solicitor-client relationship.</p>
+          <p><strong>2. Independent Verification:</strong> Always read full contract terms yourself and consult a qualified legal professional before signing binding agreements or making financial commitments.</p>
+          <p><strong>3. Acceptable Use:</strong> Do not upload unlawful material, attempt to bypass rate limits or security controls, or submit automated high-volume requests outside normal use.</p>
+          <p><strong>4. Availability &amp; Changes:</strong> Features, storage limits, and terms may be updated over time as Double Check evolves.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ABOUT PAGE -->
+    <section id="view-about" class="hidden space-y-5 animate-fade-in">
+      <div class="surface-card p-6 sm:p-8 space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-700">About Double Check</p>
+          <h1 class="text-2xl font-bold text-slate-950">About</h1>
+        </div>
+
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Double Check is built to help individuals, freelancers, and small teams break down dense agreements quickly without wading through walls of legal jargon. Whether you prefer a single high-signal paragraph or a structured 8-box breakdown, Double Check puts the key terms, obligations, and potential risks front and center.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
   <footer class="border-t border-slate-200 bg-white py-5 px-4 text-center text-xs text-slate-500">
-    Disclaimer: Double Check provides AI-generated contract summaries for informational purposes only and does not constitute legal advice.
+    Double Check — Informational contract summaries only. Not legal advice.
   </footer>
 
   <script>
+    // Paste your dark blue logo URL here when ready (e.g. 'https://.../logo.png')
+    const LOGO_IMAGE_URL = '';
+
     const MAX_CONTRACT_CHARS = 30000;
+    const MIN_ANALYSIS_MS = 5000;
     const SUPABASE_URL = 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
+
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
     const BOX_META = [
       { key: 'overview', number: '01', label: 'Overview & Purpose' },
@@ -601,31 +646,6 @@
       { key: 'ipAndData', number: '07', label: 'IP, Data & Confidentiality' },
       { key: 'redFlags', number: '08', label: 'Red Flags & Double Check' }
     ];
-
-    const SAMPLE_CONTRACT = `SOFTWARE SUBSCRIPTION AGREEMENT
-
-This Software Subscription Agreement ("Agreement") is entered into on December 8, 2026, by and between CloudScale Systems Ltd ("Provider") and BrightPath Retail Ltd ("Customer").
-
-1. Subscription & Access
-Provider grants Customer a non-exclusive, non-transferable right to access and use the CloudScale Analytics platform ("Service") for up to 10 authorized users during the Subscription Term.
-
-2. Fees & Billing
-Customer agrees to pay an annual subscription fee of £2,400, payable upfront within 14 days of invoice. Unless cancelled at least 30 days before the end of the current term, this Agreement will automatically renew for successive 12-month periods at Provider's then-current standard rate.
-
-3. Data & Privacy
-Customer retains all ownership rights to data uploaded to the Service. Provider will implement reasonable technical and organizational measures to protect Customer data and will not sell or share it with third parties.
-
-4. Service Availability & Support
-Provider aims to maintain 99.5% monthly uptime, excluding scheduled maintenance. Support is available via email Monday through Friday, 9:00 AM to 5:00 PM GMT.
-
-5. Termination
-Either party may terminate this Agreement for a material breach if the breach remains uncured 14 days after written notice. No refunds will be issued for unused portions of a prepaid annual term upon early termination by Customer.
-
-6. Limitation of Liability
-Provider's total aggregate liability arising out of this Agreement shall not exceed the total fees paid by Customer in the 12 months preceding the claim.
-
-7. Governing Law
-This Agreement is governed by the laws of England and Wales.`;
 
     let supabaseClient = null;
     try {
@@ -640,7 +660,25 @@ This Agreement is governed by the laws of England and Wales.`;
     let currentUser = null;
     let pendingResetEmail = '';
     let pastSummaries = [];
-    let activeResultData = null;
+    let activeResult = null;
+    let activeResultMode = 'paragraph';
+
+    function initHeaderLogo() {
+      const imgEl = document.getElementById('header-logo-img');
+      const fallbackEl = document.getElementById('header-logo-fallback');
+      if (LOGO_IMAGE_URL && LOGO_IMAGE_URL.trim() && imgEl) {
+        imgEl.src = LOGO_IMAGE_URL.trim();
+        imgEl.classList.remove('hidden');
+        imgEl.onerror = () => {
+          imgEl.classList.add('hidden');
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+        };
+        if (fallbackEl) fallbackEl.classList.add('hidden');
+      } else {
+        if (imgEl) imgEl.classList.add('hidden');
+        if (fallbackEl) fallbackEl.classList.remove('hidden');
+      }
+    }
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -651,57 +689,66 @@ This Agreement is governed by the laws of England and Wales.`;
         .replace(/'/g, '&#39;');
     }
 
-    function buildEightBoxesFromSummary(title, executiveSummary, existingBoxes) {
-      if (existingBoxes && typeof existingBoxes === 'object') {
-        const out = {};
-        for (const meta of BOX_META) {
-          const val = existingBoxes[meta.key];
-          out[meta.key] = typeof val === 'string' && val.trim()
-            ? val.trim()
-            : (executiveSummary || 'Review this section carefully in the contract.');
+    function buildEightBoxes(paragraphText, rawBoxes) {
+      const source = rawBoxes && typeof rawBoxes === 'object' ? rawBoxes : {};
+      const out = {};
+      for (const meta of BOX_META) {
+        const val = source[meta.key];
+        if (Array.isArray(val)) {
+          out[meta.key] = val.filter(Boolean).join(' ');
+        } else if (typeof val === 'string' && val.trim()) {
+          out[meta.key] = val.trim();
+        } else {
+          out[meta.key] = paragraphText || 'Review this section in the contract text.';
         }
-        return out;
       }
-
-      const fallback = executiveSummary || 'Summary generated.';
-      return {
-        overview: fallback,
-        obligations: 'Review primary obligations and service terms in the agreement.',
-        payments: 'Check fee amounts, payment timing, and any late or renewal charges.',
-        termAndDeadlines: 'Verify contract duration, renewal windows, and notice deadlines.',
-        termination: 'Check termination notice periods and refund policies.',
-        liabilityAndRisk: 'Review liability limits, exclusions, and risk allocation.',
-        ipAndData: 'Confirm intellectual property ownership, confidentiality, and data protection.',
-        redFlags: 'Double check auto-renewals, penalties, and ambiguous wording.'
-      };
+      return out;
     }
 
-    function setActiveNav(viewName) {
-      document.querySelectorAll('.nav-link').forEach((el) => {
-        const isMatch = el.getAttribute('data-nav') === viewName;
-        el.classList.toggle('active', isMatch);
-      });
+    function closeDropdownMenu() {
+      const menu = document.getElementById('dropdown-menu');
+      const btn = document.getElementById('hamburger-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleDropdownMenu() {
+      const menu = document.getElementById('dropdown-menu');
+      const btn = document.getElementById('hamburger-btn');
+      if (!menu) return;
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      if (btn) btn.setAttribute('aria-expanded', String(isHidden));
     }
 
     function showView(viewName) {
-      const views = ['landing', 'workspace', 'loading', 'results', 'history', 'account'];
+      closeDropdownMenu();
+      const views = [
+        'welcome',
+        'workspace',
+        'loading',
+        'results',
+        'history',
+        'account',
+        'instructions',
+        'terms',
+        'about'
+      ];
       views.forEach((name) => {
         const el = document.getElementById(`view-${name}`);
         if (el) {
           el.classList.toggle('hidden', name !== viewName);
         }
       });
-      setActiveNav(viewName);
+
       if (viewName === 'history' && currentUser) {
         loadPastSummaries();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+      if (viewName === 'account') {
+        syncAccountStats();
+      }
 
-    function toggleMobileDrawer(open) {
-      const drawer = document.getElementById('mobile-drawer');
-      if (!drawer) return;
-      drawer.classList.toggle('hidden', !open);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function clearModalMsg() {
@@ -717,30 +764,29 @@ This Agreement is governed by the laws of England and Wales.`;
       banner.textContent = message;
       banner.className = isError
         ? 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-red-50 text-red-700 border-red-200'
-        : 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-blue-50 text-blue-700 border-blue-200';
+        : 'mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium border bg-blue-50 text-blue-800 border-blue-200';
       banner.classList.remove('hidden');
     }
 
-    function setBtnLoading(btnId, isLoading, originalText) {
+    function setBtnLoading(btnId, isLoading, textLabel) {
       const btn = document.getElementById(btnId);
       if (!btn) return;
       btn.disabled = isLoading;
       if (isLoading) {
-        btn.dataset.originalText = btn.textContent;
-        btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin align-middle mr-2"></span>${escapeHtml(originalText || 'Working...')}`;
+        btn.dataset.orig = btn.textContent;
+        btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin align-middle mr-2"></span>${escapeHtml(textLabel || 'Working...')}`;
       } else {
-        btn.textContent = originalText || btn.dataset.originalText || btn.textContent;
+        btn.textContent = textLabel || btn.dataset.orig || btn.textContent;
       }
     }
 
     function resetForgotFlow() {
       pendingResetEmail = '';
-      const codeStep = document.getElementById('forgot-code-step');
+      document.getElementById('forgot-code-step')?.classList.add('hidden');
       const codeInput = document.getElementById('reset-code-input');
-      const newPassInput = document.getElementById('reset-new-password');
-      if (codeStep) codeStep.classList.add('hidden');
+      const passInput = document.getElementById('reset-new-password');
       if (codeInput) codeInput.value = '';
-      if (newPassInput) newPassInput.value = '';
+      if (passInput) passInput.value = '';
       setBtnLoading('forgot-submit-btn', false, 'Send Reset Code');
       setBtnLoading('verify-otp-submit-btn', false, 'Verify Code & Update Password');
     }
@@ -756,22 +802,22 @@ This Agreement is governed by the laws of England and Wales.`;
       const formForgot = document.getElementById('form-forgot');
 
       if (tab === 'login') {
-        if (titleEl) titleEl.textContent = 'Sign In';
+        if (titleEl) titleEl.textContent = 'Log In';
         if (tabContainer) tabContainer.style.display = 'grid';
-        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
-        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-950 shadow-2xs transition cursor-pointer';
+        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-950 transition cursor-pointer';
         if (formLogin) formLogin.style.display = 'block';
         if (formSignup) formSignup.style.display = 'none';
         if (formForgot) formForgot.style.display = 'none';
       } else if (tab === 'signup') {
-        if (titleEl) titleEl.textContent = 'Create Account';
+        if (titleEl) titleEl.textContent = 'Sign Up';
         if (tabContainer) tabContainer.style.display = 'grid';
-        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
-        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        if (tabSignup) tabSignup.className = 'py-1.5 rounded-lg text-sm font-semibold bg-white text-slate-950 shadow-2xs transition cursor-pointer';
+        if (tabLogin) tabLogin.className = 'py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-950 transition cursor-pointer';
         if (formSignup) formSignup.style.display = 'block';
         if (formLogin) formLogin.style.display = 'none';
         if (formForgot) formForgot.style.display = 'none';
-      } else if (tab === 'forgot') {
+      } else {
         if (titleEl) titleEl.textContent = 'Reset Password';
         if (tabContainer) tabContainer.style.display = 'none';
         if (formLogin) formLogin.style.display = 'none';
@@ -780,11 +826,12 @@ This Agreement is governed by the laws of England and Wales.`;
       }
     }
 
-    function openAuthModal(defaultTab = 'login') {
+    function openAuthModal(tab = 'login') {
+      closeDropdownMenu();
       const modal = document.getElementById('auth-modal');
       if (!modal) return;
       resetForgotFlow();
-      switchAuthTab(defaultTab);
+      switchAuthTab(tab);
       modal.classList.remove('hidden');
     }
 
@@ -795,14 +842,20 @@ This Agreement is governed by the laws of England and Wales.`;
       modal.classList.add('hidden');
     }
 
-    async function loadUserPlan(user) {
-      const planEl = document.getElementById('account-plan-status');
-      const sidebarPlanEl = document.getElementById('sidebar-plan-label');
-      if (!user) {
+    async function syncAccountStats() {
+      const emailEl = document.getElementById('account-email-val');
+      const planEl = document.getElementById('account-plan-val');
+      const countEl = document.getElementById('account-saved-count-val');
+
+      if (countEl) countEl.textContent = String(pastSummaries.length);
+
+      if (!currentUser) {
+        if (emailEl) emailEl.textContent = 'Not signed in';
         if (planEl) planEl.textContent = 'Free';
-        if (sidebarPlanEl) sidebarPlanEl.textContent = 'Free';
         return;
       }
+
+      if (emailEl) emailEl.textContent = currentUser.email || '—';
 
       const client = window.supabaseClient || supabaseClient;
       if (!client) return;
@@ -811,110 +864,103 @@ This Agreement is governed by the laws of England and Wales.`;
         const { data: profile } = await client
           .from('profiles')
           .select('*')
-          .eq('id', user.id)
+          .eq('id', currentUser.id)
           .maybeSingle();
 
         const rawPlan = profile?.plan || profile?.tier || 'Free';
-        const formattedPlan = String(rawPlan).charAt(0).toUpperCase() + String(rawPlan).slice(1);
-        if (planEl) planEl.textContent = formattedPlan;
-        if (sidebarPlanEl) sidebarPlanEl.textContent = formattedPlan;
+        if (planEl) {
+          planEl.textContent = String(rawPlan).charAt(0).toUpperCase() + String(rawPlan).slice(1);
+        }
       } catch {
         if (planEl) planEl.textContent = 'Free';
-        if (sidebarPlanEl) sidebarPlanEl.textContent = 'Free';
       }
     }
 
-    function updateAccountUI(user) {
-      const loggedOutNav = document.getElementById('nav-logged-out');
-      const loggedInNav = document.getElementById('nav-logged-in');
-      const navEmail = document.getElementById('nav-account-email');
-      const accountEmail = document.getElementById('account-user-email');
-      const sidebarLogout = document.getElementById('sidebar-logout-btn');
-      const mobileLogout = document.getElementById('mobile-logout-btn');
+    function setSummaryViewMode(mode) {
+      activeResultMode = mode === 'eight-boxes' ? 'eight-boxes' : 'paragraph';
+      const paraBtn = document.getElementById('mode-paragraph-btn');
+      const boxesBtn = document.getElementById('mode-eight-boxes-btn');
+      const paraContainer = document.getElementById('paragraph-view-container');
+      const boxesContainer = document.getElementById('eight-boxes-container');
 
-      if (user) {
-        if (loggedOutNav) loggedOutNav.classList.add('hidden');
-        if (loggedInNav) {
-          loggedInNav.classList.remove('hidden');
-          loggedInNav.classList.add('flex');
-        }
-        if (navEmail) navEmail.textContent = user.email || '';
-        if (accountEmail) accountEmail.textContent = user.email || '—';
-        if (sidebarLogout) sidebarLogout.classList.remove('hidden');
-        if (mobileLogout) mobileLogout.classList.remove('hidden');
-        loadUserPlan(user);
-        loadPastSummaries();
+      if (activeResultMode === 'paragraph') {
+        if (paraBtn) paraBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2957] text-white transition cursor-pointer';
+        if (boxesBtn) boxesBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 transition cursor-pointer';
+        if (paraContainer) paraContainer.classList.remove('hidden');
+        if (boxesContainer) boxesContainer.classList.add('hidden');
       } else {
-        if (loggedInNav) {
-          loggedInNav.classList.add('hidden');
-          loggedInNav.classList.remove('flex');
-        }
-        if (loggedOutNav) loggedOutNav.classList.remove('hidden');
-        if (navEmail) navEmail.textContent = '';
-        if (accountEmail) accountEmail.textContent = '—';
-        if (sidebarLogout) sidebarLogout.classList.add('hidden');
-        if (mobileLogout) mobileLogout.classList.add('hidden');
-        pastSummaries = [];
-        renderHistoryList();
-        loadUserPlan(null);
+        if (boxesBtn) boxesBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2957] text-white transition cursor-pointer';
+        if (paraBtn) paraBtn.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-950 transition cursor-pointer';
+        if (boxesContainer) boxesContainer.classList.remove('hidden');
+        if (paraContainer) paraContainer.classList.add('hidden');
       }
     }
 
-    function renderEightBoxes(result, savedNote = '') {
+    function renderResult(result, savedNote = '', preferredMode = 'paragraph') {
       const title = result?.title || 'Contract Summary';
-      const executiveSummary = result?.executiveSummary || 'Summary generated.';
-      const boxes = buildEightBoxesFromSummary(title, executiveSummary, result?.boxes);
+      const paragraph = result?.detailedParagraph || result?.executiveSummary || 'Summary generated.';
+      const boxes = buildEightBoxes(paragraph, result?.boxes);
 
-      activeResultData = { title, executiveSummary, boxes };
+      activeResult = {
+        title,
+        detailedParagraph: paragraph,
+        executiveSummary: paragraph,
+        boxes
+      };
 
       const titleEl = document.getElementById('doc-title-heading');
-      const summaryEl = document.getElementById('summary-text');
+      const paraEl = document.getElementById('summary-paragraph-text');
       const badgeEl = document.getElementById('results-saved-badge');
       const gridEl = document.getElementById('eight-boxes-grid');
 
       if (titleEl) titleEl.textContent = title;
-      if (summaryEl) summaryEl.textContent = executiveSummary;
+      if (paraEl) paraEl.textContent = paragraph;
       if (badgeEl) badgeEl.textContent = savedNote;
 
       if (gridEl) {
         gridEl.innerHTML = BOX_META.map((meta) => `
           <div class="box-card p-5 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-blue-600">${meta.number}</span>
+              <span class="text-xs font-bold text-blue-700">${meta.number}</span>
               <span class="text-[11px] font-semibold text-slate-400">Box ${meta.number}</span>
             </div>
-            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(meta.label)}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(boxes[meta.key])}</p>
+            <h3 class="text-sm font-bold text-slate-950">${escapeHtml(meta.label)}</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(boxes[meta.key])}</p>
           </div>
         `).join('');
       }
+
+      setSummaryViewMode(preferredMode);
     }
 
     function renderHistoryList() {
       const listEl = document.getElementById('history-list');
-      const countEl = document.getElementById('sidebar-history-count');
-      if (countEl) countEl.textContent = String(pastSummaries.length);
+      const menuCountEl = document.getElementById('menu-history-count');
+      const accCountEl = document.getElementById('account-saved-count-val');
+
+      if (menuCountEl) menuCountEl.textContent = String(pastSummaries.length);
+      if (accCountEl) accCountEl.textContent = String(pastSummaries.length);
 
       if (!listEl) return;
 
       if (!currentUser) {
         listEl.innerHTML = `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-3">
-            <p class="text-sm text-slate-600">Sign in to view and manage your past contract summaries.</p>
-            <button id="history-signin-btn" type="button" class="btn-primary-blue px-4 py-2 text-xs font-semibold">
-              Sign In
+            <p class="text-sm text-slate-600">Log in to view your saved past contracts.</p>
+            <button id="history-login-btn" type="button" class="btn-navy px-4 py-2 text-xs font-semibold">
+              Log In
             </button>
           </div>
         `;
-        document.getElementById('history-signin-btn')?.addEventListener('click', () => openAuthModal('login'));
+        document.getElementById('history-login-btn')?.addEventListener('click', () => openAuthModal('login'));
         return;
       }
 
       if (!pastSummaries.length) {
         listEl.innerHTML = `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-2">
-            <p class="text-sm font-medium text-slate-700">No past contract summaries yet.</p>
-            <p class="text-xs text-slate-500">Summaries you generate in the workspace will appear here.</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center space-y-1">
+            <p class="text-sm font-semibold text-slate-800">No past contracts yet</p>
+            <p class="text-xs text-slate-500">Summaries created in the workspace will appear here.</p>
           </div>
         `;
         return;
@@ -922,42 +968,50 @@ This Agreement is governed by the laws of England and Wales.`;
 
       listEl.innerHTML = pastSummaries.map((item, idx) => {
         const title = item.title || item.document_title || 'Contract Summary';
-        const exec = item.executive_summary || item.summary || item.executiveSummary || '';
-        const created = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
+        const para = item.executive_summary || item.summary || item.detailedParagraph || item.executiveSummary || '';
+        const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
         return `
           <div class="bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
-                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(title)}</h3>
-                ${created ? `<span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(created)}</span>` : ''}
+                <span class="w-2 h-2 rounded-full bg-[#0f2957] shrink-0"></span>
+                <h3 class="text-sm font-bold text-slate-950 truncate">${escapeHtml(title)}</h3>
+                ${dateStr ? `<span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(dateStr)}</span>` : ''}
               </div>
-              <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(exec)}</p>
+              <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(para)}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button data-open-idx="${idx}" type="button" class="open-history-btn btn-primary-blue px-3.5 py-1.5 text-xs font-semibold">
-                Open 8 Boxes
+              <button data-idx="${idx}" data-mode="paragraph" type="button" class="open-past-btn btn-gray px-3 py-1.5 text-xs font-semibold">
+                Paragraph
               </button>
-              ${item.id ? `<button data-del-id="${escapeHtml(item.id)}" type="button" class="delete-history-btn btn-ghost-gray px-3 py-1.5 text-xs font-semibold text-slate-600">Delete</button>` : ''}
+              <button data-idx="${idx}" data-mode="eight-boxes" type="button" class="open-past-btn btn-navy px-3 py-1.5 text-xs font-semibold">
+                8 Boxes
+              </button>
+              ${item.id ? `<button data-del-id="${escapeHtml(item.id)}" type="button" class="del-past-btn btn-gray px-3 py-1.5 text-xs font-semibold text-red-600">Delete</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
 
-      document.querySelectorAll('.open-history-btn').forEach((btn) => {
+      document.querySelectorAll('.open-past-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.getAttribute('data-open-idx'));
-          const record = pastSummaries[idx];
-          if (!record) return;
-          const title = record.title || record.document_title || 'Contract Summary';
-          const exec = record.executive_summary || record.summary || record.executiveSummary || '';
-          const boxes = record.boxes || null;
-          renderEightBoxes({ title, executiveSummary: exec, boxes }, 'Loaded from Past Summaries');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const mode = btn.getAttribute('data-mode') || 'paragraph';
+          const row = pastSummaries[idx];
+          if (!row) return;
+          const title = row.title || row.document_title || 'Contract Summary';
+          const para = row.executive_summary || row.summary || row.detailedParagraph || row.executiveSummary || '';
+          const boxes = row.boxes || null;
+          renderResult(
+            { title, detailedParagraph: para, executiveSummary: para, boxes },
+            'Saved Contract',
+            mode
+          );
           showView('results');
         });
       });
 
-      document.querySelectorAll('.delete-history-btn').forEach((btn) => {
+      document.querySelectorAll('.del-past-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-del-id');
           if (!id || !currentUser) return;
@@ -993,7 +1047,7 @@ This Agreement is governed by the laws of England and Wales.`;
           renderHistoryList();
         }
       } catch (err) {
-        console.error('Error loading past summaries:', err);
+        console.error('Error loading past contracts:', err);
       }
     }
 
@@ -1006,7 +1060,7 @@ This Agreement is governed by the laws of England and Wales.`;
         const payload = {
           user_id: currentUser.id,
           title: result.title,
-          executive_summary: result.executiveSummary,
+          executive_summary: result.detailedParagraph,
           boxes: result.boxes
         };
         const { error } = await client.from('summaries').insert(payload);
@@ -1015,195 +1069,150 @@ This Agreement is governed by the laws of England and Wales.`;
           return true;
         }
       } catch (err) {
-        console.warn('Could not persist summary row:', err);
+        console.warn('Could not save summary row:', err);
       }
       return false;
     }
 
-    async function handleForgotRequest(e) {
-      e.preventDefault();
-      clearModalMsg();
-
-      const emailInput = document.getElementById('forgot-email');
-      const email = emailInput ? emailInput.value.trim() : '';
-      if (!email) {
-        showModalMsg('Please enter your email address.', true);
-        return;
-      }
-
-      setBtnLoading('forgot-submit-btn', true, 'Sending...');
-
-      try {
-        const res = await fetch('/api/forgot-password', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to send reset code.');
-        }
-
-        pendingResetEmail = email;
-        const codeStep = document.getElementById('forgot-code-step');
-        if (codeStep) codeStep.classList.remove('hidden');
-        showModalMsg(data.message || 'Reset code sent. Enter it and your new password below.', false);
-      } catch (err) {
-        showModalMsg(err.message || 'Error sending reset code.', true);
-      } finally {
-        setBtnLoading('forgot-submit-btn', false, 'Send Reset Code');
+    function updateCharCounter() {
+      const textarea = document.getElementById('legal-text-input');
+      const counter = document.getElementById('char-counter');
+      if (textarea && counter) {
+        counter.textContent = `${textarea.value.length.toLocaleString()} / 30,000`;
       }
     }
 
-    async function handleVerifyOtpAndUpdatePassword() {
-      clearModalMsg();
-
-      const codeInput = document.getElementById('reset-code-input');
-      const newPassInput = document.getElementById('reset-new-password');
-      const email = pendingResetEmail || (document.getElementById('forgot-email')?.value || '').trim();
-      const token = codeInput ? codeInput.value.trim() : '';
-      const newPassword = newPassInput ? newPassInput.value : '';
-
-      if (!email) {
-        showModalMsg('Please enter your email and request a reset code first.', true);
-        return;
+    function setContractText(extractedText, sourceLabel) {
+      const textarea = document.getElementById('legal-text-input');
+      const badge = document.getElementById('file-status-badge');
+      if (textarea) {
+        textarea.value = extractedText.slice(0, MAX_CONTRACT_CHARS);
+        updateCharCounter();
       }
-      if (!token) {
-        showModalMsg('Please enter the reset code from your email.', true);
-        return;
-      }
-      if (!newPassword || newPassword.length < 6) {
-        showModalMsg('New password must be at least 6 characters.', true);
-        return;
-      }
-
-      const client = window.supabaseClient || supabaseClient;
-      if (!client || !client.auth) {
-        showModalMsg('Authentication service unavailable. Please refresh.', true);
-        return;
-      }
-
-      setBtnLoading('verify-otp-submit-btn', true, 'Verifying...');
-
-      try {
-        const { error: verifyError } = await client.auth.verifyOtp({
-          email,
-          token,
-          type: 'recovery'
-        });
-
-        if (verifyError) {
-          throw new Error(verifyError.message || 'Invalid or expired reset code.');
-        }
-
-        const { error: updateError } = await client.auth.updateUser({
-          password: newPassword
-        });
-
-        if (updateError) {
-          throw new Error(updateError.message || 'Failed to update password.');
-        }
-
-        const { data: userData } = await client.auth.getUser();
-        currentUser = userData?.user || currentUser;
-        updateAccountUI(currentUser);
-        showModalMsg('Password updated! Signing you in...', false);
-
-        setTimeout(() => {
-          closeAuthModal();
-          showView('workspace');
-        }, 900);
-      } catch (err) {
-        showModalMsg(err.message || 'Could not reset password. Please try again.', true);
-      } finally {
-        setBtnLoading('verify-otp-submit-btn', false, 'Verify Code & Update Password');
+      if (badge && sourceLabel) {
+        badge.textContent = sourceLabel;
       }
     }
 
-    async function handleLoginSubmit(e) {
-      e.preventDefault();
-      clearModalMsg();
+    async function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const badge = document.getElementById('file-status-badge');
+      if (badge) badge.textContent = `Reading photo: ${file.name}...`;
 
-      const email = (document.getElementById('login-email')?.value || '').trim();
-      const password = document.getElementById('login-password')?.value || '';
-      const client = window.supabaseClient || supabaseClient;
-
-      if (!client || !client.auth) {
-        showModalMsg('Authentication service unavailable. Please refresh.', true);
-        return;
-      }
-
-      setBtnLoading('login-submit-btn', true, 'Signing in...');
       try {
-        const { data, error } = await client.auth.signInWithPassword({ email, password });
-        if (error) {
-          throw new Error(error.message || 'Incorrect email or password.');
+        if (!window.Tesseract) {
+          throw new Error('Photo text reader did not load. Please paste the contract text directly.');
         }
-        currentUser = data?.user || null;
-        updateAccountUI(currentUser);
-        closeAuthModal();
-        showView('workspace');
+        const { data } = await window.Tesseract.recognize(file, 'eng');
+        const text = (data?.text || '').trim();
+        if (!text) {
+          throw new Error('No readable text found in that photo. Try a clearer image or paste text.');
+        }
+        setContractText(text, `Photo: ${file.name}`);
       } catch (err) {
-        showModalMsg(err.message || 'Sign in failed.', true);
+        if (badge) badge.textContent = 'Photo, PDF, or Text';
+        alert(err.message || 'Could not read photo.');
       } finally {
-        setBtnLoading('login-submit-btn', false, 'Sign In');
+        e.target.value = '';
       }
     }
 
-    async function handleSignupSubmit(e) {
-      e.preventDefault();
-      clearModalMsg();
+    async function handlePdfUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const badge = document.getElementById('file-status-badge');
+      if (badge) badge.textContent = `Reading PDF: ${file.name}...`;
 
-      const email = (document.getElementById('signup-email')?.value || '').trim();
-      const password = document.getElementById('signup-password')?.value || '';
-      const termsChecked = document.getElementById('signup-terms-checkbox')?.checked;
-      const client = window.supabaseClient || supabaseClient;
-
-      if (!termsChecked) {
-        showModalMsg('Please accept the Terms of Service.', true);
-        return;
-      }
-      if (!client || !client.auth) {
-        showModalMsg('Authentication service unavailable. Please refresh.', true);
-        return;
-      }
-
-      setBtnLoading('signup-submit-btn', true, 'Creating account...');
       try {
-        const { data, error } = await client.auth.signUp({ email, password });
-        if (error) {
-          throw new Error(error.message || 'Account creation failed.');
+        if (!window.pdfjsLib) {
+          throw new Error('PDF reader did not load. Please paste the contract text directly.');
         }
-        if (data?.session && data?.user) {
-          currentUser = data.user;
-          updateAccountUI(currentUser);
-          closeAuthModal();
-          showView('workspace');
-        } else {
-          showModalMsg('Account created! Check your email to confirm, then sign in.', false);
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pages = [];
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum += 1) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const pageText = content.items.map((item) => item.str).join(' ').trim();
+          if (pageText) pages.push(pageText);
         }
+
+        const fullText = pages.join('\n\n').trim();
+        if (!fullText) {
+          throw new Error('No extractable text found in that PDF. Try uploading a photo or pasting text.');
+        }
+        setContractText(fullText, `PDF: ${file.name}`);
       } catch (err) {
-        showModalMsg(err.message || 'Account creation failed.', true);
+        if (badge) badge.textContent = 'Photo, PDF, or Text';
+        alert(err.message || 'Could not read PDF.');
       } finally {
-        setBtnLoading('signup-submit-btn', false, 'Create Account');
+        e.target.value = '';
       }
     }
 
-    async function handleLogout() {
-      const client = window.supabaseClient || supabaseClient;
-      if (client && client.auth) {
-        await client.auth.signOut();
+    async function handlePasteButtonClick() {
+      const textarea = document.getElementById('legal-text-input');
+      if (!textarea) return;
+
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (clip && clip.trim()) {
+            textarea.value = clip.slice(0, MAX_CONTRACT_CHARS);
+            updateCharCounter();
+            textarea.focus();
+            return;
+          }
+        } catch {
+          // Clipboard read permission may be blocked on some browsers/frames; focus textarea so user can paste directly
+        }
       }
-      currentUser = null;
-      toggleMobileDrawer(false);
-      updateAccountUI(null);
-      showView('landing');
+
+      textarea.focus();
+    }
+
+    function runFiveSecondPacer(signalState) {
+      const stages = [
+        'Reading contract clauses and parties...',
+        'Checking obligations, fees, and deadlines...',
+        'Identifying termination rules and risk points...',
+        'Structuring paragraph and 8-box summary...'
+      ];
+      const bar = document.getElementById('loading-progress-bar');
+      const stageEl = document.getElementById('loading-stage-text');
+      const timerEl = document.getElementById('loading-timer-text');
+
+      const startTime = Date.now();
+      return new Promise((resolve) => {
+        const interval = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          const remaining = Math.max(0, (MIN_ANALYSIS_MS - elapsed) / 1000);
+          const pct = Math.min(96, Math.max(10, Math.round((elapsed / MIN_ANALYSIS_MS) * 95)));
+          const stageIdx = Math.min(
+            stages.length - 1,
+            Math.floor((elapsed / MIN_ANALYSIS_MS) * stages.length)
+          );
+
+          if (bar) bar.style.width = `${pct}%`;
+          if (stageEl) stageEl.textContent = stages[stageIdx];
+          if (timerEl) timerEl.textContent = `${remaining.toFixed(1)}s`;
+
+          if (signalState.done && elapsed >= MIN_ANALYSIS_MS) {
+            clearInterval(interval);
+            if (bar) bar.style.width = '100%';
+            if (timerEl) timerEl.textContent = '0.0s';
+            resolve();
+          }
+        }, 100);
+      });
     }
 
     async function handleSummarise() {
       const text = (document.getElementById('legal-text-input')?.value || '').trim();
       if (text.length < 10) {
-        alert('Please paste at least 10 characters of contract text to summarise.');
+        alert('Please upload a file or paste at least 10 characters of contract text.');
         return;
       }
 
@@ -1220,12 +1229,14 @@ This Agreement is governed by the laws of England and Wales.`;
       }
 
       if (!accessToken) {
-        alert('Please sign in first so we can verify your session.');
+        alert('Please log in first to summarise a contract.');
         openAuthModal('login');
         return;
       }
 
       showView('loading');
+      const signalState = { done: false };
+      const pacerPromise = runFiveSecondPacer(signalState);
 
       try {
         const res = await fetch('/api/summarise', {
@@ -1249,82 +1260,270 @@ This Agreement is governed by the laws of England and Wales.`;
           throw new Error(data.error || 'Server error');
         }
 
-        const result = data.parsed || data;
-        const boxes = buildEightBoxesFromSummary(
-          result.title || 'Contract Summary',
-          result.executiveSummary || 'Summary generated.',
-          result.boxes
-        );
+        signalState.done = true;
+        await pacerPromise;
 
-        const normalizedResult = {
+        const result = data.parsed || data;
+        const paragraph = result.detailedParagraph || result.executiveSummary || 'Summary generated.';
+        const boxes = buildEightBoxes(paragraph, result.boxes);
+
+        const normalized = {
           title: result.title || 'Contract Summary',
-          executiveSummary: result.executiveSummary || boxes.overview,
+          detailedParagraph: paragraph,
+          executiveSummary: paragraph,
           boxes
         };
 
-        const saved = await saveSummaryToHistory(normalizedResult);
-        renderEightBoxes(normalizedResult, saved ? 'Saved to Past Summaries' : 'Ready to review');
+        const saved = await saveSummaryToHistory(normalized);
+        renderResult(normalized, saved ? 'Saved to Past Contracts' : 'Ready to review', 'paragraph');
         showView('results');
       } catch (err) {
-        alert(err.message || 'Could not summarise document at the moment. Please try again.');
+        signalState.done = true;
+        await pacerPromise;
+        alert(err.message || 'Could not summarise document right now.');
         showView('workspace');
       }
     }
 
-    function updateCharCounter() {
-      const input = document.getElementById('legal-text-input');
-      const counter = document.getElementById('char-counter');
-      if (input && counter) {
-        counter.textContent = `${input.value.length.toLocaleString()} / 30,000`;
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      clearModalMsg();
+
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const password = document.getElementById('login-password')?.value || '';
+      const client = window.supabaseClient || supabaseClient;
+
+      if (!client || !client.auth) {
+        showModalMsg('Authentication unavailable. Please refresh.', true);
+        return;
+      }
+
+      setBtnLoading('login-submit-btn-real', true, 'Logging in...');
+      try {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw new Error(error.message || 'Invalid email or password.');
+        currentUser = data?.user || null;
+        await syncAccountStats();
+        await loadPastSummaries();
+        closeAuthModal();
+        showView('workspace');
+      } catch (err) {
+        showModalMsg(err.message || 'Log in failed.', true);
+      } finally {
+        setBtnLoading('login-submit-btn-real', false, 'Log In');
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      setActiveNav('landing');
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      clearModalMsg();
 
-      document.querySelectorAll('.nav-link').forEach((btn) => {
+      const email = (document.getElementById('signup-email')?.value || '').trim();
+      const password = document.getElementById('signup-password')?.value || '';
+      const termsChecked = document.getElementById('signup-terms-checkbox')?.checked;
+      const client = window.supabaseClient || supabaseClient;
+
+      if (!termsChecked) {
+        showModalMsg('Please accept the Terms of Conditions.', true);
+        return;
+      }
+      if (!client || !client.auth) {
+        showModalMsg('Authentication unavailable. Please refresh.', true);
+        return;
+      }
+
+      setBtnLoading('signup-submit-btn', true, 'Signing up...');
+      try {
+        const { data, error } = await client.auth.signUp({ email, password });
+        if (error) throw new Error(error.message || 'Sign up failed.');
+        if (data?.session && data?.user) {
+          currentUser = data.user;
+          await syncAccountStats();
+          await loadPastSummaries();
+          closeAuthModal();
+          showView('workspace');
+        } else {
+          showModalMsg('Account created! Check your email to verify, then log in.', false);
+        }
+      } catch (err) {
+        showModalMsg(err.message || 'Sign up failed.', true);
+      } finally {
+        setBtnLoading('signup-submit-btn', false, 'Sign Up');
+      }
+    }
+
+    async function handleForgotRequest(e) {
+      e.preventDefault();
+      clearModalMsg();
+
+      const email = (document.getElementById('forgot-email')?.value || '').trim();
+      if (!email) {
+        showModalMsg('Please enter your email address.', true);
+        return;
+      }
+
+      setBtnLoading('forgot-submit-btn', true, 'Sending...');
+      try {
+        const res = await fetch('/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send reset code.');
+
+        pendingResetEmail = email;
+        document.getElementById('forgot-code-step')?.classList.remove('hidden');
+        showModalMsg(data.message || 'Reset code sent. Enter it and your new password below.', false);
+      } catch (err) {
+        showModalMsg(err.message || 'Error sending reset code.', true);
+      } finally {
+        setBtnLoading('forgot-submit-btn', false, 'Send Reset Code');
+      }
+    }
+
+    async function handleVerifyOtpAndUpdatePassword() {
+      clearModalMsg();
+      const email = pendingResetEmail || (document.getElementById('forgot-email')?.value || '').trim();
+      const token = (document.getElementById('reset-code-input')?.value || '').trim();
+      const newPassword = document.getElementById('reset-new-password')?.value || '';
+
+      if (!email || !token || newPassword.length < 6) {
+        showModalMsg('Enter your email, reset code, and a password of at least 6 characters.', true);
+        return;
+      }
+
+      const client = window.supabaseClient || supabaseClient;
+      if (!client || !client.auth) {
+        showModalMsg('Authentication unavailable. Please refresh.', true);
+        return;
+      }
+
+      setBtnLoading('verify-otp-submit-btn', true, 'Updating...');
+      try {
+        const { error: verifyError } = await client.auth.verifyOtp({
+          email,
+          token,
+          type: 'recovery'
+        });
+        if (verifyError) throw new Error(verifyError.message || 'Invalid or expired code.');
+
+        const { error: updateError } = await client.auth.updateUser({ password: newPassword });
+        if (updateError) throw new Error(updateError.message || 'Failed to update password.');
+
+        const { data: userData } = await client.auth.getUser();
+        currentUser = userData?.user || currentUser;
+        await syncAccountStats();
+        await loadPastSummaries();
+        showModalMsg('Password updated! Opening workspace...', false);
+
+        setTimeout(() => {
+          closeAuthModal();
+          showView('workspace');
+        }, 800);
+      } catch (err) {
+        showModalMsg(err.message || 'Could not update password.', true);
+      } finally {
+        setBtnLoading('verify-otp-submit-btn', false, 'Verify Code & Update Password');
+      }
+    }
+
+    async function handleLogout() {
+      closeDropdownMenu();
+      const client = window.supabaseClient || supabaseClient;
+      if (client && client.auth) {
+        await client.auth.signOut();
+      }
+      currentUser = null;
+      pastSummaries = [];
+      renderHistoryList();
+      await syncAccountStats();
+      showView('welcome');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initHeaderLogo();
+
+      document.getElementById('hamburger-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDropdownMenu();
+      });
+
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('dropdown-menu');
+        const ham = document.getElementById('hamburger-btn');
+        if (menu && !menu.classList.contains('hidden')) {
+          if (!menu.contains(e.target) && !ham?.contains(e.target)) {
+            closeDropdownMenu();
+          }
+        }
+      });
+
+      document.querySelectorAll('.menu-item-btn[data-nav]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-nav');
-          toggleMobileDrawer(false);
           if (target) showView(target);
         });
       });
 
-      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => toggleMobileDrawer(true));
-      document.getElementById('close-mobile-drawer-btn')?.addEventListener('click', () => toggleMobileDrawer(false));
-      document.getElementById('mobile-drawer-backdrop')?.addEventListener('click', () => toggleMobileDrawer(false));
-
-      document.getElementById('nav-brand')?.addEventListener('click', () => showView('landing'));
-      document.getElementById('nav-login-btn')?.addEventListener('click', () => openAuthModal('login'));
-      document.getElementById('nav-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
-      document.getElementById('nav-logout-btn')?.addEventListener('click', handleLogout);
-      document.getElementById('sidebar-logout-btn')?.addEventListener('click', handleLogout);
-      document.getElementById('mobile-logout-btn')?.addEventListener('click', handleLogout);
+      document.getElementById('menu-logout-btn')?.addEventListener('click', handleLogout);
       document.getElementById('account-logout-btn')?.addEventListener('click', handleLogout);
 
-      document.getElementById('hero-get-started-btn')?.addEventListener('click', () => openAuthModal('signup'));
-      document.getElementById('hero-open-workspace-btn')?.addEventListener('click', () => showView('workspace'));
-      document.getElementById('hero-history-btn')?.addEventListener('click', () => showView('history'));
-      document.getElementById('pricing-free-btn')?.addEventListener('click', () => openAuthModal('signup'));
-      document.getElementById('pricing-pro-btn')?.addEventListener('click', () => openAuthModal('signup'));
-
-      document.getElementById('load-sample-btn')?.addEventListener('click', () => {
-        const textarea = document.getElementById('legal-text-input');
-        if (textarea) {
-          textarea.value = SAMPLE_CONTRACT;
-          updateCharCounter();
-        }
+      document.getElementById('header-brand-btn')?.addEventListener('click', () => {
+        showView(currentUser ? 'workspace' : 'welcome');
       });
 
-      document.getElementById('clear-contract-btn')?.addEventListener('click', () => {
-        const textarea = document.getElementById('legal-text-input');
-        if (textarea) {
-          textarea.value = '';
-          updateCharCounter();
-        }
-      });
+      document.getElementById('welcome-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
+      document.getElementById('welcome-login-btn')?.addEventListener('click', () => openAuthModal('login'));
+      document.getElementById('welcome-instructions-btn')?.addEventListener('click', () => showView('instructions'));
 
+      document.getElementById('upload-photo-btn')?.addEventListener('click', () => {
+        document.getElementById('photo-file-input')?.click();
+      });
+      document.getElementById('upload-pdf-btn')?.addEventListener('click', () => {
+        document.getElementById('pdf-file-input')?.click();
+      });
+      document.getElementById('photo-file-input')?.addEventListener('change', handlePhotoUpload);
+      document.getElementById('pdf-file-input')?.addEventListener('change', handlePdfUpload);
+
+      document.getElementById('paste-text-focus-btn')?.addEventListener('click', handlePasteButtonClick);
       document.getElementById('legal-text-input')?.addEventListener('input', updateCharCounter);
+
+      document.getElementById('clear-workspace-btn')?.addEventListener('click', () => {
+        const ta = document.getElementById('legal-text-input');
+        const badge = document.getElementById('file-status-badge');
+        if (ta) {
+          ta.value = '';
+          updateCharCounter();
+        }
+        if (badge) badge.textContent = 'Photo, PDF, or Text';
+      });
+
+      document.getElementById('summarise-btn')?.addEventListener('click', handleSummarise);
+      document.getElementById('back-to-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('history-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+      document.getElementById('account-workspace-btn')?.addEventListener('click', () => showView('workspace'));
+
+      document.getElementById('mode-paragraph-btn')?.addEventListener('click', () => setSummaryViewMode('paragraph'));
+      document.getElementById('mode-eight-boxes-btn')?.addEventListener('click', () => setSummaryViewMode('eight-boxes'));
+
+      document.getElementById('copy-summary-btn')?.addEventListener('click', async () => {
+        if (!activeResult) return;
+        const output = activeResultMode === 'eight-boxes'
+          ? [
+              activeResult.title,
+              '',
+              ...BOX_META.map((m) => `${m.number}. ${m.label}\n${activeResult.boxes[m.key]}\n`)
+            ].join('\n')
+          : `${activeResult.title}\n\n${activeResult.detailedParagraph}`;
+
+        try {
+          await navigator.clipboard.writeText(output);
+          alert('Summary copied to clipboard.');
+        } catch {
+          alert('Could not copy automatically—select and copy the text manually.');
+        }
+      });
 
       document.getElementById('close-modal-btn')?.addEventListener('click', closeAuthModal);
       document.getElementById('tab-login')?.addEventListener('click', () => switchAuthTab('login'));
@@ -1340,38 +1539,31 @@ This Agreement is governed by the laws of England and Wales.`;
       document.getElementById('forgot-request-form')?.addEventListener('submit', handleForgotRequest);
       document.getElementById('verify-otp-submit-btn')?.addEventListener('click', handleVerifyOtpAndUpdatePassword);
 
-      document.getElementById('summarise-btn')?.addEventListener('click', handleSummarise);
-      document.getElementById('back-to-workspace-btn')?.addEventListener('click', () => showView('workspace'));
-      document.getElementById('history-new-btn')?.addEventListener('click', () => showView('workspace'));
-      document.getElementById('account-back-btn')?.addEventListener('click', () => showView('workspace'));
-
-      document.getElementById('copy-summary-btn')?.addEventListener('click', async () => {
-        if (!activeResultData) return;
-        const lines = [
-          activeResultData.title,
-          '',
-          `Overview: ${activeResultData.executiveSummary}`,
-          '',
-          ...BOX_META.map((meta) => `${meta.number}. ${meta.label}\n${activeResultData.boxes[meta.key]}\n`)
-        ];
-        try {
-          await navigator.clipboard.writeText(lines.join('\n'));
-          alert('8-box summary copied to clipboard.');
-        } catch {
-          alert('Could not copy automatically—select and copy the summary text manually.');
-        }
-      });
-
       const client = window.supabaseClient || supabaseClient;
       if (client && client.auth) {
         const { data } = await client.auth.getSession();
         currentUser = data?.session?.user || null;
-        updateAccountUI(currentUser);
+        await syncAccountStats();
+        if (currentUser) {
+          await loadPastSummaries();
+          showView('workspace');
+        } else {
+          renderHistoryList();
+          showView('welcome');
+        }
 
-        client.auth.onAuthStateChange((_event, session) => {
+        client.auth.onAuthStateChange(async (_event, session) => {
           currentUser = session?.user || null;
-          updateAccountUI(currentUser);
+          await syncAccountStats();
+          if (currentUser) {
+            await loadPastSummaries();
+          } else {
+            pastSummaries = [];
+            renderHistoryList();
+          }
         });
+      } else {
+        showView('welcome');
       }
     });
   </script>
