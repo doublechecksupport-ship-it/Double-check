@@ -429,7 +429,6 @@
             <p id="res-note" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="save-res-btn" type="button" class="btn btn-ghost px-3.5 py-2 text-xs font-semibold">Save summary</button>
             <button id="copy-btn" type="button" class="btn btn-ghost px-3.5 py-2 text-xs font-semibold">Copy</button>
             <button id="new-sum-btn" type="button" class="btn btn-primary px-4 py-2 text-xs font-semibold">New summary</button>
           </div>
@@ -461,7 +460,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-semibold tracking-tight">Past Contracts</h1>
-            <p class="text-sm text-slate-500 mt-1">Reopen any saved summary in Paragraph or 8-Box mode.</p>
+            <p class="text-sm text-slate-500 mt-1">Summaries are saved automatically to your account in Paragraph or 8-Box mode.</p>
           </div>
           <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Workspace</button>
         </div>
@@ -470,7 +469,7 @@
       </div>
     </section>
 
-    <!-- SAVED CONTACTS (NEW) -->
+    <!-- SAVED CONTACTS -->
     <section id="view-contacts" class="hidden w-full space-y-8 fade-up">
       <div class="surface p-6 sm:p-9 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -529,7 +528,7 @@
           <li><strong>Sign up or log in:</strong> Pick Free, Base, or Pro and create an account with your email and password.</li>
           <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
           <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
-          <li><strong>Save summaries &amp; contacts:</strong> Save results to <strong>Past Contracts</strong> and store key people under <strong>Saved Contacts</strong>.</li>
+          <li><strong>Auto-saved history &amp; contacts:</strong> Signed-in summaries save automatically to <strong>Past Contracts</strong>, and you can store key people under <strong>Saved Contacts</strong>.</li>
           <li><strong>Manage or cancel anytime:</strong> Use <strong>My Account</strong> to open the Stripe billing portal or cancel future renewals.</li>
         </ol>
       </div>
@@ -729,20 +728,15 @@
       document.getElementById('m-boxes').className = `btn px-4 py-1.5 rounded-lg text-xs font-semibold ${!para ? 'bg-[#0b2559] text-white' : 'text-slate-600'}`;
     }
 
-    function renderResult(r, note = '', m = 'para', isSaved = false) {
+    function renderResult(r, note = '', m = 'para') {
       const para = r.detailedParagraph || r.executiveSummary || '';
       const rawBoxes = r.boxes || {};
       const boxes = {};
       BOXES.forEach(([k]) => { boxes[k] = rawBoxes[k] || para || 'Review this section.'; });
-      currentRes = { title: r.title || 'Summary', para, boxes, isSaved };
+      currentRes = { title: r.title || 'Summary', para, boxes };
       document.getElementById('res-title').textContent = currentRes.title;
       document.getElementById('res-para-text').textContent = currentRes.para;
       document.getElementById('res-note').textContent = note;
-      const saveBtn = document.getElementById('save-res-btn');
-      if (saveBtn) {
-        saveBtn.textContent = isSaved ? 'Saved' : 'Save summary';
-        saveBtn.disabled = isSaved;
-      }
       document.getElementById('res-boxes-grid').innerHTML = BOXES.map(([k, num, lbl]) => `
         <div class="p-4 rounded-2xl border border-slate-200/90 bg-white/90 space-y-1">
           <p class="text-[11px] font-semibold text-[#0b2559]">${num} · ${esc(lbl)}</p>
@@ -751,11 +745,9 @@
       setMode(m);
     }
 
-    async function saveCurrentSummary() {
-      if (!currentRes) return false;
-      if (!user || !sb) { openAuth('in'); return false; }
-      const saveBtn = document.getElementById('save-res-btn');
-      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
+    async function autoSaveSummary() {
+      if (!currentRes || !user || !sb) return;
+      document.getElementById('res-note').textContent = 'Saving to Past Contracts...';
       try {
         const { error } = await sb.from('summaries').insert({
           user_id: user.id,
@@ -764,15 +756,10 @@
           boxes: currentRes.boxes || null
         });
         if (error) throw error;
-        currentRes.isSaved = true;
-        document.getElementById('res-note').textContent = 'Saved to Past Contracts';
-        if (saveBtn) saveBtn.textContent = 'Saved';
+        document.getElementById('res-note').textContent = 'Saved automatically to your account';
         await loadHistory();
-        return true;
       } catch (err) {
-        document.getElementById('res-note').textContent = `Could not save: ${err.message || 'Check Supabase summaries table.'}`;
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save summary'; }
-        return false;
+        document.getElementById('res-note').textContent = `Could not auto-save: ${err.message || 'Check Supabase summaries table.'}`;
       }
     }
 
@@ -818,7 +805,7 @@
         const row = history[Number(b.dataset.i)];
         if (!row) return;
         const p = row.executive_summary || row.summary || '';
-        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved', b.dataset.m, true);
+        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved to your account', b.dataset.m);
         navigateTo('results');
       }));
       el.querySelectorAll('.del-h').forEach((b) => b.addEventListener('click', async () => {
@@ -918,10 +905,10 @@
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
         doneRef.done = true; await timer;
         const p = data.parsed || data;
-        renderResult(p, '', 'para', false);
+        renderResult(p, user ? 'Saving to Past Contracts...' : '', 'para');
         navigateTo('results');
         if (user && sb) {
-          await saveCurrentSummary();
+          await autoSaveSummary();
         }
       } catch (e) {
         doneRef.done = true; await timer;
@@ -1031,7 +1018,6 @@
       });
       document.getElementById('clear-btn')?.addEventListener('click', () => { if (ta) { ta.value = ''; updCount(); } });
       document.getElementById('sum-btn')?.addEventListener('click', runSummarise);
-      document.getElementById('save-res-btn')?.addEventListener('click', saveCurrentSummary);
       document.getElementById('new-sum-btn')?.addEventListener('click', () => navigateTo('workspace'));
       document.getElementById('m-para')?.addEventListener('click', () => setMode('para'));
       document.getElementById('m-boxes')?.addEventListener('click', () => setMode('boxes'));
