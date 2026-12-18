@@ -52,6 +52,7 @@
       cursor: pointer;
     }
     .btn:active { transform: scale(0.975); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--navy);
@@ -143,6 +144,10 @@
           <span>Past Contracts</span>
           <span id="menu-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
         </button>
+        <button data-view="contacts" type="button" class="nav-go menu-link">
+          <span>Saved Contacts</span>
+          <span id="menu-contacts-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
+        </button>
         <button data-view="account" type="button" class="nav-go menu-link"><span>My Account</span></button>
         <button data-view="instructions" type="button" class="nav-go menu-link"><span>Instructions</span></button>
         <button data-view="about" type="button" class="nav-go menu-link"><span>About</span></button>
@@ -207,7 +212,7 @@
             </button>
           </span>
         </label>
-        <button id="up-submit-btn" type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Sign up</button>
+        <button id="up-submit-btn" type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Sign up free</button>
       </form>
 
       <div id="forgot-box" class="hidden space-y-3">
@@ -298,7 +303,7 @@
               <p class="text-sm text-slate-600">For renters, freelancers, and everyday contract checks.</p>
               <ul class="pt-3 space-y-2 text-xs text-slate-700">
                 <li>• Paragraph + 8-Box breakdown</li>
-                <li>• Saved Past Contracts history</li>
+                <li>• Saved Past Contracts &amp; Contacts</li>
                 <li>• Stripe billing &amp; instant cancellation</li>
               </ul>
             </div>
@@ -423,7 +428,8 @@
             <h1 id="res-title" class="text-2xl font-semibold tracking-tight">Contract Summary</h1>
             <p id="res-note" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="save-res-btn" type="button" class="btn btn-ghost px-3.5 py-2 text-xs font-semibold">Save summary</button>
             <button id="copy-btn" type="button" class="btn btn-ghost px-3.5 py-2 text-xs font-semibold">Copy</button>
             <button id="new-sum-btn" type="button" class="btn btn-primary px-4 py-2 text-xs font-semibold">New summary</button>
           </div>
@@ -452,14 +458,39 @@
     <!-- PAST CONTRACTS -->
     <section id="view-history" class="hidden w-full space-y-8 fade-up">
       <div class="surface p-6 sm:p-9 space-y-6">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-semibold tracking-tight">Past Contracts</h1>
             <p class="text-sm text-slate-500 mt-1">Reopen any saved summary in Paragraph or 8-Box mode.</p>
           </div>
           <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Workspace</button>
         </div>
+        <p id="history-msg" class="hidden px-3 py-2 rounded-xl text-xs font-medium border bg-red-50 text-red-700 border-red-200"></p>
         <div id="history-list" class="divide-y divide-slate-200/80"></div>
+      </div>
+    </section>
+
+    <!-- SAVED CONTACTS (NEW) -->
+    <section id="view-contacts" class="hidden w-full space-y-8 fade-up">
+      <div class="surface p-6 sm:p-9 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight">Saved Contacts</h1>
+            <p class="text-sm text-slate-500 mt-1">Keep landlords, clients, solicitors, or contract counterparties in one place.</p>
+          </div>
+          <button data-view="workspace" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">Workspace</button>
+        </div>
+
+        <form id="contact-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200/80">
+          <input id="c-name" type="text" required placeholder="Full name" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
+          <input id="c-email" type="email" required placeholder="Email address" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
+          <input id="c-role" type="text" placeholder="Role (e.g. Landlord, Client)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
+          <input id="c-notes" type="text" placeholder="Notes (optional)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
+          <button type="submit" class="btn btn-primary sm:col-span-2 py-2.5 text-sm font-semibold">Save contact</button>
+        </form>
+
+        <p id="contacts-msg" class="hidden px-3 py-2 rounded-xl text-xs font-medium border"></p>
+        <div id="contacts-list" class="divide-y divide-slate-200/80"></div>
       </div>
     </section>
 
@@ -474,6 +505,7 @@
           <div class="flex justify-between gap-4"><span class="text-slate-500">Email</span><span id="acc-email" class="font-medium truncate">—</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Plan</span><span id="acc-plan" class="font-semibold text-[#0b2559]">Free</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contracts</span><span id="acc-count" class="font-medium tabular-nums">0</span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contacts</span><span id="acc-contacts-count" class="font-medium tabular-nums">0</span></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap gap-2">
@@ -497,7 +529,7 @@
           <li><strong>Sign up or log in:</strong> Pick Free, Base, or Pro and create an account with your email and password.</li>
           <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
           <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
-          <li><strong>Choose your view:</strong> Toggle between <strong>Paragraph</strong> for a continuous overview and <strong>8 Boxes</strong> for clause-by-clause scanning.</li>
+          <li><strong>Save summaries &amp; contacts:</strong> Save results to <strong>Past Contracts</strong> and store key people under <strong>Saved Contacts</strong>.</li>
           <li><strong>Manage or cancel anytime:</strong> Use <strong>My Account</strong> to open the Stripe billing portal or cancel future renewals.</li>
         </ol>
       </div>
@@ -581,7 +613,7 @@
       console.error('Supabase init error:', err);
     }
 
-    let user = null, resetEmail = '', history = [], currentRes = null, viewMode = 'para', activeView = 'welcome', returnToSignupModal = false;
+    let user = null, resetEmail = '', history = [], contacts = [], currentRes = null, viewMode = 'para', activeView = 'welcome', returnToSignupModal = false;
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const shake = (id) => { const el = document.getElementById(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
@@ -589,6 +621,15 @@
       document.getElementById('menu-drop')?.classList.add('hidden');
       document.getElementById('menu-btn')?.setAttribute('aria-expanded', 'false');
     };
+
+    function showBanner(id, text, isErr = true) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = text;
+      el.className = `px-3 py-2 rounded-xl text-xs font-medium border ${isErr ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-900 border-blue-200'}`;
+      el.classList.remove('hidden');
+    }
 
     function syncMenu() {
       document.getElementById('menu-welcome')?.classList.toggle('hidden', !!user);
@@ -601,15 +642,15 @@
 
     function navigateTo(name, opts = {}) {
       if (!opts.keepModalReturn) returnToSignupModal = false;
-      // Welcome is guest-only and never logs out an authenticated session.
       const target = (name === 'welcome' && user) ? 'workspace' : name;
       activeView = target;
       closeMenu();
       syncMenu();
-      ['welcome','workspace','loading','results','history','account','instructions','about','terms'].forEach((v) => {
+      ['welcome','workspace','loading','results','history','contacts','account','instructions','about','terms'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== target);
       });
       if (target === 'history' && user) loadHistory();
+      if (target === 'contacts' && user) loadContacts();
       if (target === 'account') syncAccount();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -672,9 +713,9 @@
           window.location.href = data.url;
           return true;
         }
-        setMsg(data.error || 'Account created. Stripe checkout endpoint is not configured yet.', false);
+        setMsg(data.error || 'Account created. Connect /api/stripe/checkout to finish payment.', false);
       } catch {
-        setMsg('Account created. Connect /api/stripe/checkout to complete payment.', false);
+        setMsg('Account created. Connect /api/stripe/checkout to finish payment.', false);
       }
       return false;
     }
@@ -688,15 +729,20 @@
       document.getElementById('m-boxes').className = `btn px-4 py-1.5 rounded-lg text-xs font-semibold ${!para ? 'bg-[#0b2559] text-white' : 'text-slate-600'}`;
     }
 
-    function renderResult(r, note = '', m = 'para') {
+    function renderResult(r, note = '', m = 'para', isSaved = false) {
       const para = r.detailedParagraph || r.executiveSummary || '';
       const rawBoxes = r.boxes || {};
       const boxes = {};
       BOXES.forEach(([k]) => { boxes[k] = rawBoxes[k] || para || 'Review this section.'; });
-      currentRes = { title: r.title || 'Summary', para, boxes };
+      currentRes = { title: r.title || 'Summary', para, boxes, isSaved };
       document.getElementById('res-title').textContent = currentRes.title;
       document.getElementById('res-para-text').textContent = currentRes.para;
       document.getElementById('res-note').textContent = note;
+      const saveBtn = document.getElementById('save-res-btn');
+      if (saveBtn) {
+        saveBtn.textContent = isSaved ? 'Saved' : 'Save summary';
+        saveBtn.disabled = isSaved;
+      }
       document.getElementById('res-boxes-grid').innerHTML = BOXES.map(([k, num, lbl]) => `
         <div class="p-4 rounded-2xl border border-slate-200/90 bg-white/90 space-y-1">
           <p class="text-[11px] font-semibold text-[#0b2559]">${num} · ${esc(lbl)}</p>
@@ -705,9 +751,36 @@
       setMode(m);
     }
 
+    async function saveCurrentSummary() {
+      if (!currentRes) return false;
+      if (!user || !sb) { openAuth('in'); return false; }
+      const saveBtn = document.getElementById('save-res-btn');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving...'; }
+      try {
+        const { error } = await sb.from('summaries').insert({
+          user_id: user.id,
+          title: currentRes.title || 'Summary',
+          executive_summary: currentRes.para || '',
+          boxes: currentRes.boxes || null
+        });
+        if (error) throw error;
+        currentRes.isSaved = true;
+        document.getElementById('res-note').textContent = 'Saved to Past Contracts';
+        if (saveBtn) saveBtn.textContent = 'Saved';
+        await loadHistory();
+        return true;
+      } catch (err) {
+        document.getElementById('res-note').textContent = `Could not save: ${err.message || 'Check Supabase summaries table.'}`;
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save summary'; }
+        return false;
+      }
+    }
+
     async function syncAccount() {
       document.getElementById('acc-count').textContent = String(history.length);
       document.getElementById('menu-count').textContent = String(history.length);
+      document.getElementById('acc-contacts-count').textContent = String(contacts.length);
+      document.getElementById('menu-contacts-count').textContent = String(contacts.length);
       if (!user) { document.getElementById('acc-email').textContent = '—'; document.getElementById('acc-plan').textContent = 'Free'; return; }
       document.getElementById('acc-email').textContent = user.email || '—';
       if (!sb) return;
@@ -745,13 +818,15 @@
         const row = history[Number(b.dataset.i)];
         if (!row) return;
         const p = row.executive_summary || row.summary || '';
-        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved', b.dataset.m);
+        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved', b.dataset.m, true);
         navigateTo('results');
       }));
       el.querySelectorAll('.del-h').forEach((b) => b.addEventListener('click', async () => {
         if (!sb || !user) return;
         const { error } = await sb.from('summaries').delete().eq('id', b.dataset.id).eq('user_id', user.id);
-        if (!error) loadHistory();
+        if (error) return showBanner('history-msg', error.message, true);
+        showBanner('history-msg', '', false);
+        loadHistory();
       }));
     }
 
@@ -759,8 +834,53 @@
       if (!user || !sb) { history = []; renderHistory(); return; }
       try {
         const { data, error } = await sb.from('summaries').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-        if (!error && Array.isArray(data)) { history = data; renderHistory(); }
-      } catch {}
+        if (error) { showBanner('history-msg', `Could not load summaries: ${error.message}`, true); return; }
+        showBanner('history-msg', '', false);
+        if (Array.isArray(data)) { history = data; renderHistory(); }
+      } catch (err) {
+        showBanner('history-msg', `Could not load summaries: ${err.message}`, true);
+      }
+    }
+
+    function renderContacts() {
+      const el = document.getElementById('contacts-list');
+      document.getElementById('menu-contacts-count').textContent = String(contacts.length);
+      document.getElementById('acc-contacts-count').textContent = String(contacts.length);
+      if (!el) return;
+      if (!user) {
+        el.innerHTML = '<div class="py-8 text-center space-y-3"><p class="text-sm text-slate-500">Log in to save and view contacts.</p><button id="contacts-login-btn" type="button" class="btn btn-primary px-5 py-2 text-xs font-semibold">Log in</button></div>';
+        document.getElementById('contacts-login-btn')?.addEventListener('click', () => openAuth('in'));
+        return;
+      }
+      if (!contacts.length) { el.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">No saved contacts yet.</p>'; return; }
+      el.innerHTML = contacts.map((c) => `
+        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate">${esc(c.name)} ${c.role ? `<span class="text-xs font-normal text-slate-500">· ${esc(c.role)}</span>` : ''}</p>
+            <p class="text-xs text-[#0b2559] truncate">${esc(c.email)}</p>
+            ${c.notes ? `<p class="text-xs text-slate-500 mt-0.5">${esc(c.notes)}</p>` : ''}
+          </div>
+          ${c.id ? `<button data-id="${esc(c.id)}" type="button" class="del-c btn btn-ghost px-3 py-1.5 text-xs font-semibold text-red-600 shrink-0">Delete</button>` : ''}
+        </div>`).join('');
+      el.querySelectorAll('.del-c').forEach((b) => b.addEventListener('click', async () => {
+        if (!sb || !user) return;
+        const { error } = await sb.from('contacts').delete().eq('id', b.dataset.id).eq('user_id', user.id);
+        if (error) return showBanner('contacts-msg', error.message, true);
+        showBanner('contacts-msg', '', false);
+        loadContacts();
+      }));
+    }
+
+    async function loadContacts() {
+      if (!user || !sb) { contacts = []; renderContacts(); return; }
+      try {
+        const { data, error } = await sb.from('contacts').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+        if (error) { showBanner('contacts-msg', `Could not load contacts: ${error.message}`, true); return; }
+        showBanner('contacts-msg', '', false);
+        if (Array.isArray(data)) { contacts = data; renderContacts(); }
+      } catch (err) {
+        showBanner('contacts-msg', `Could not load contacts: ${err.message}`, true);
+      }
     }
 
     function paceFiveSec(doneRef) {
@@ -798,25 +918,11 @@
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
         doneRef.done = true; await timer;
         const p = data.parsed || data;
-        let saved = false;
-        if (user && sb) {
-          try {
-            const { error: saveErr } = await sb.from('summaries').insert({
-              user_id: user.id,
-              title: p.title || 'Summary',
-              executive_summary: p.detailedParagraph || p.executiveSummary || '',
-              boxes: p.boxes || null
-            });
-            if (!saveErr) {
-              saved = true;
-              await loadHistory();
-            }
-          } catch (saveErr) {
-            console.warn('Could not save summary to history:', saveErr);
-          }
-        }
-        renderResult(p, saved ? 'Saved' : '', 'para');
+        renderResult(p, '', 'para', false);
         navigateTo('results');
+        if (user && sb) {
+          await saveCurrentSummary();
+        }
       } catch (e) {
         doneRef.done = true; await timer;
         navigateTo('workspace'); shake('ws-card'); alert(e.message || 'Error summarising.');
@@ -925,6 +1031,7 @@
       });
       document.getElementById('clear-btn')?.addEventListener('click', () => { if (ta) { ta.value = ''; updCount(); } });
       document.getElementById('sum-btn')?.addEventListener('click', runSummarise);
+      document.getElementById('save-res-btn')?.addEventListener('click', saveCurrentSummary);
       document.getElementById('new-sum-btn')?.addEventListener('click', () => navigateTo('workspace'));
       document.getElementById('m-para')?.addEventListener('click', () => setMode('para'));
       document.getElementById('m-boxes')?.addEventListener('click', () => setMode('boxes'));
@@ -937,13 +1044,31 @@
         try { await navigator.clipboard.writeText(out); const b = document.getElementById('copy-btn'); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); } catch { alert('Copy manually.'); }
       });
 
+      document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!user || !sb) { openAuth('in'); return; }
+        const name = document.getElementById('c-name').value.trim();
+        const email = document.getElementById('c-email').value.trim();
+        const role = document.getElementById('c-role').value.trim();
+        const notes = document.getElementById('c-notes').value.trim();
+        try {
+          const { error } = await sb.from('contacts').insert({ user_id: user.id, name, email, role, notes });
+          if (error) return showBanner('contacts-msg', `Could not save contact: ${error.message}`, true);
+          e.target.reset();
+          showBanner('contacts-msg', 'Contact saved.', false);
+          await loadContacts();
+        } catch (err) {
+          showBanner('contacts-msg', `Could not save contact: ${err.message}`, true);
+        }
+      });
+
       document.getElementById('login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!sb?.auth) return setMsg('Auth unavailable. Refresh the page.', true);
         try {
           const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('in-email').value.trim(), password: document.getElementById('in-pass').value });
           if (error) return setMsg(error.message, true);
-          user = data.user; syncMenu(); await syncAccount(); await loadHistory();
+          user = data.user; syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
           document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
         } catch (err) { setMsg(err.message || 'Load failed. Check your connection.', true); }
       });
@@ -964,7 +1089,7 @@
             if (redirected) return;
           }
           if (data.session && data.user) {
-            user = data.user; syncMenu(); await syncAccount(); await loadHistory();
+            user = data.user; syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
             document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
           } else { setMsg('Check your email to confirm, then log in.', false); }
         } catch (err) { setMsg(err.message || 'Sign up failed. Check your connection.', true); }
@@ -998,27 +1123,41 @@
       document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('fg-email').value.trim();
-        const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
-        const d = await res.json();
-        if (!res.ok) return setMsg(d.error || 'Failed to send code.', true);
-        resetEmail = email; document.getElementById('forgot-step2').classList.remove('hidden'); setMsg(d.message || 'Code sent.', false);
+        try {
+          const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) return setMsg(d.error || 'Failed to send code.', true);
+          resetEmail = email; document.getElementById('forgot-step2').classList.remove('hidden'); setMsg(d.message || 'Code sent.', false);
+        } catch {
+          setMsg('Network error sending reset code.', true);
+        }
       });
 
       document.getElementById('fg-verify')?.addEventListener('click', async () => {
         const email = resetEmail || document.getElementById('fg-email').value.trim();
         const token = document.getElementById('fg-code').value.trim();
         const password = document.getElementById('fg-newpass').value;
-        const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
-        if (vErr) return setMsg(vErr.message, true);
-        const { error: uErr } = await sb.auth.updateUser({ password });
-        if (uErr) return setMsg(uErr.message, true);
-        user = (await sb.auth.getUser()).data?.user || user;
-        syncMenu(); await syncAccount(); await loadHistory();
-        setMsg('Password updated.', false);
-        setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace'); }, 700);
+        try {
+          const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
+          if (vErr) return setMsg(vErr.message, true);
+          const { error: uErr } = await sb.auth.updateUser({ password });
+          if (uErr) return setMsg(uErr.message, true);
+          user = (await sb.auth.getUser()).data?.user || user;
+          syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
+          setMsg('Password updated.', false);
+          setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace'); }, 700);
+        } catch (err) {
+          setMsg(err.message || 'Could not update password.', true);
+        }
       });
 
-      const doLogout = async () => { closeMenu(); await sb?.auth?.signOut(); user = null; history = []; syncMenu(); renderHistory(); await syncAccount(); navigateTo('welcome'); };
+      const doLogout = async () => {
+        closeMenu();
+        await sb?.auth?.signOut();
+        user = null; history = []; contacts = [];
+        syncMenu(); renderHistory(); renderContacts(); await syncAccount();
+        navigateTo('welcome');
+      };
       document.getElementById('logout-btn')?.addEventListener('click', doLogout);
       document.getElementById('acc-logout')?.addEventListener('click', doLogout);
 
@@ -1027,7 +1166,8 @@
           user = (await sb.auth.getSession()).data?.session?.user || null;
         } catch {}
         syncMenu(); await syncAccount();
-        if (user) { await loadHistory(); navigateTo('workspace'); } else { renderHistory(); navigateTo('welcome'); }
+        if (user) { await loadHistory(); await loadContacts(); navigateTo('workspace'); }
+        else { renderHistory(); renderContacts(); navigateTo('welcome'); }
       } else { navigateTo('welcome'); }
     });
   </script>
