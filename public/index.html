@@ -137,7 +137,7 @@
     <nav id="menu-drop" aria-label="Main navigation" class="hidden fixed sm:absolute top-[4.25rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-72 max-h-[calc(100dvh-5.5rem)] overflow-y-auto surface p-2.5 z-50 fade-up">
       <p class="px-3 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pages</p>
       <div class="space-y-0.5">
-        <button data-view="welcome" type="button" class="nav-go menu-link"><span>Welcome</span></button>
+        <button id="menu-welcome" data-view="welcome" type="button" class="nav-go menu-link"><span>Welcome</span></button>
         <button data-view="workspace" type="button" class="nav-go menu-link"><span>Workspace</span></button>
         <button data-view="history" type="button" class="nav-go menu-link">
           <span>Past Contracts</span>
@@ -185,6 +185,17 @@
       </form>
 
       <form id="signup-form" class="hidden space-y-3">
+        <div class="space-y-1">
+          <label for="up-plan" class="block text-xs font-medium text-slate-600">Plan</label>
+          <select id="up-plan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]">
+            <option value="free">Free — £0/mo (Starter summaries)</option>
+            <option value="base">Base — £9/mo (Stripe checkout)</option>
+            <option value="pro">Pro — £19/mo (Stripe checkout)</option>
+          </select>
+        </div>
+        <p id="up-paywall-note" class="hidden px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-700 leading-relaxed">
+          Paid plans renew monthly via Stripe. You can cancel anytime in <strong>My Account</strong> before your next billing date.
+        </p>
         <input id="up-email" type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
         <input id="up-pass" type="password" minlength="6" required placeholder="Password (6+ characters)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
         <label class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed cursor-pointer">
@@ -196,7 +207,7 @@
             </button>
           </span>
         </label>
-        <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Sign up</button>
+        <button id="up-submit-btn" type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Sign up</button>
       </form>
 
       <div id="forgot-box" class="hidden space-y-3">
@@ -215,9 +226,9 @@
   </div>
 
   <!-- SCROLL-FRIENDLY CENTRED STAGE -->
-  <main class="flex-1 w-full max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
 
-    <!-- WELCOME -->
+    <!-- WELCOME (GUEST-ONLY VIEW) -->
     <section id="view-welcome" class="hidden w-full space-y-14 fade-up">
       <div class="text-center space-y-5 max-w-2xl mx-auto pt-2">
         <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.08]">Know what you sign.</h1>
@@ -227,7 +238,6 @@
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button id="w-signup" type="button" class="btn btn-primary px-7 py-3 text-sm font-semibold">Sign up</button>
           <button id="w-login" type="button" class="btn btn-ghost px-7 py-3 text-sm font-semibold">Log in</button>
-          <button data-view="instructions" type="button" class="nav-go btn btn-ghost px-5 py-3 text-sm font-medium text-slate-700">Instructions</button>
         </div>
       </div>
 
@@ -247,6 +257,72 @@
             <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown, then reopen saved contracts anytime.</p>
           </div>
         </div>
+        <div class="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p class="text-sm font-semibold text-slate-900">Want a step-by-step walkthrough?</p>
+            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and saved history work before creating an account.</p>
+          </div>
+          <button data-view="instructions" type="button" class="nav-go btn btn-ghost px-5 py-2.5 text-sm font-semibold shrink-0">Read Instructions</button>
+        </div>
+      </div>
+
+      <!-- 3-TIER PRICING (STRIPE-READY) -->
+      <div id="pricing-section" class="surface p-7 sm:p-10 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Plans &amp; Pricing</h2>
+            <p class="text-sm text-slate-600">Start free, or upgrade via Stripe when you need higher volume and saved history.</p>
+          </div>
+          <span class="text-xs font-medium text-[#0b2559]">Cancel anytime in My Account</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="rounded-2xl border border-slate-200 bg-white/95 p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Free</p>
+              <p class="text-3xl font-semibold text-slate-900">£0 <span class="text-sm font-normal text-slate-500">/ month</span></p>
+              <p class="text-sm text-slate-600">Try the workspace with limited monthly summaries and Paragraph view.</p>
+              <ul class="pt-3 space-y-2 text-xs text-slate-700">
+                <li>• Photo, PDF, and text input</li>
+                <li>• 5-second contract summary</li>
+                <li>• Standard account access</li>
+              </ul>
+            </div>
+            <button data-plan="free" type="button" class="pick-plan btn btn-ghost w-full py-2.5 text-xs font-semibold">Start Free</button>
+          </div>
+
+          <div class="rounded-2xl border-2 border-[#0b2559] bg-white p-6 flex flex-col justify-between space-y-6 shadow-sm">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">Base</p>
+              <p class="text-3xl font-semibold text-slate-900">£9 <span class="text-sm font-normal text-slate-500">/ month</span></p>
+              <p class="text-sm text-slate-600">For renters, freelancers, and everyday contract checks.</p>
+              <ul class="pt-3 space-y-2 text-xs text-slate-700">
+                <li>• Paragraph + 8-Box breakdown</li>
+                <li>• Saved Past Contracts history</li>
+                <li>• Stripe billing &amp; instant cancellation</li>
+              </ul>
+            </div>
+            <button data-plan="base" type="button" class="pick-plan btn btn-primary w-full py-2.5 text-xs font-semibold">Continue to Base</button>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white/95 p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pro</p>
+              <p class="text-3xl font-semibold text-slate-900">£19 <span class="text-sm font-normal text-slate-500">/ month</span></p>
+              <p class="text-sm text-slate-600">For heavy document review, agencies, and teams.</p>
+              <ul class="pt-3 space-y-2 text-xs text-slate-700">
+                <li>• Everything in Base</li>
+                <li>• Priority processing &amp; higher limits</li>
+                <li>• Stripe portal &amp; invoice history</li>
+              </ul>
+            </div>
+            <button data-plan="pro" type="button" class="pick-plan btn btn-ghost w-full py-2.5 text-xs font-semibold">Continue to Pro</button>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Billing &amp; cancellation: Paid subscriptions are billed monthly in GBP via Stripe. Cancelling stops future renewals at the end of your current billing period—no lock-in contracts.
+        </p>
       </div>
 
       <div class="surface p-7 sm:p-10 space-y-6">
@@ -279,8 +355,8 @@
             <p class="text-slate-600">No. Double Check gives clear informational summaries so you know where to focus before reading the full contract or speaking to a solicitor.</p>
           </div>
           <div class="pt-5 space-y-1">
-            <p class="font-semibold text-slate-900">Can I save summaries for later?</p>
-            <p class="text-slate-600">Yes. Signed-in accounts can reopen past contracts from the menu in either Paragraph or 8-Box mode.</p>
+            <p class="font-semibold text-slate-900">How does cancellation work?</p>
+            <p class="text-slate-600">You can cancel a Base or Pro subscription anytime from My Account. Your access remains active until the end of the billing period you already paid for.</p>
           </div>
           <div class="pt-5 space-y-1">
             <p class="font-semibold text-slate-900">What if a PDF is scanned or photographed?</p>
@@ -290,7 +366,7 @@
       </div>
     </section>
 
-    <!-- WORKSPACE (SPACED APART INTO SEPARATE BLOCKS, NO "READY" BADGE) -->
+    <!-- WORKSPACE -->
     <section id="view-workspace" class="hidden w-full space-y-8 fade-up">
       <div class="space-y-2 px-1">
         <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Workspace</h1>
@@ -400,9 +476,13 @@
           <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contracts</span><span id="acc-count" class="font-medium tabular-nums">0</span></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button data-view="terms" type="button" class="nav-go btn text-xs font-medium text-[#0b2559] hover:underline">Terms and Conditions</button>
+          <div class="flex flex-wrap gap-2">
+            <button id="stripe-portal-btn" type="button" class="btn btn-ghost px-4 py-2 text-xs font-semibold">Manage billing (Stripe)</button>
+            <button id="cancel-sub-btn" type="button" class="btn btn-ghost px-4 py-2 text-xs font-semibold text-amber-700">Cancel subscription</button>
+          </div>
           <button id="acc-logout" type="button" class="btn btn-ghost px-4 py-2 text-xs font-semibold text-red-600">Log out</button>
         </div>
+        <p id="acc-billing-msg" class="hidden text-xs text-slate-600"></p>
       </div>
     </section>
 
@@ -414,11 +494,11 @@
           <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Go to Workspace</button>
         </div>
         <ol class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed list-decimal list-inside">
-          <li><strong>Sign up or log in:</strong> Create an account using your email and password (you can read the Terms and Conditions right from the sign-up box).</li>
+          <li><strong>Sign up or log in:</strong> Pick Free, Base, or Pro and create an account with your email and password.</li>
           <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
           <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
           <li><strong>Choose your view:</strong> Toggle between <strong>Paragraph</strong> for a continuous overview and <strong>8 Boxes</strong> for clause-by-clause scanning.</li>
-          <li><strong>Copy or revisit later:</strong> Copy the summary with one click or open <strong>Past Contracts</strong> from the menu.</li>
+          <li><strong>Manage or cancel anytime:</strong> Use <strong>My Account</strong> to open the Stripe billing portal or cancel future renewals.</li>
         </ol>
       </div>
     </section>
@@ -456,8 +536,8 @@
             <p class="text-slate-600">Double Check does not provide legal representation or formal legal advice. Summaries may miss subtle jurisdiction-specific clauses or OCR errors.</p>
           </div>
           <div class="space-y-1.5">
-            <p class="font-semibold text-slate-900">2. Your responsibility</p>
-            <p class="text-slate-600">Always read the complete agreement yourself and consult a qualified legal professional before signing binding documents.</p>
+            <p class="font-semibold text-slate-900">2. Subscriptions, billing &amp; cancellation</p>
+            <p class="text-slate-600">Base (£9/mo) and Pro (£19/mo) plans renew monthly via Stripe. You can cancel anytime from My Account; cancellation stops future charges at the end of the active billing period, and partial-month refunds are not issued unless required by law.</p>
           </div>
           <div class="space-y-1.5">
             <p class="font-semibold text-slate-900">3. Acceptable use &amp; accounts</p>
@@ -511,6 +591,7 @@
     };
 
     function syncMenu() {
+      document.getElementById('menu-welcome')?.classList.toggle('hidden', !!user);
       document.getElementById('menu-authed')?.classList.toggle('hidden', !user);
       document.getElementById('menu-guest')?.classList.toggle('hidden', !!user);
       document.querySelectorAll('#menu-drop .nav-go').forEach((btn) => {
@@ -520,14 +601,16 @@
 
     function navigateTo(name, opts = {}) {
       if (!opts.keepModalReturn) returnToSignupModal = false;
-      activeView = name;
+      // Welcome is guest-only and never logs out an authenticated session.
+      const target = (name === 'welcome' && user) ? 'workspace' : name;
+      activeView = target;
       closeMenu();
       syncMenu();
       ['welcome','workspace','loading','results','history','account','instructions','about','terms'].forEach((v) => {
-        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== name);
+        document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== target);
       });
-      if (name === 'history' && user) loadHistory();
-      if (name === 'account') syncAccount();
+      if (target === 'history' && user) loadHistory();
+      if (target === 'account') syncAccount();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -537,6 +620,17 @@
       el.textContent = msg;
       el.className = `px-3 py-2 rounded-xl text-xs font-medium border ${err ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-900 border-blue-200'}`;
       if (err) shake('auth-card');
+    }
+
+    function syncSignupPlanUI() {
+      const plan = document.getElementById('up-plan')?.value || 'free';
+      const note = document.getElementById('up-paywall-note');
+      const btn = document.getElementById('up-submit-btn');
+      const isPaid = plan === 'base' || plan === 'pro';
+      note?.classList.toggle('hidden', !isPaid);
+      if (btn) {
+        btn.textContent = plan === 'base' ? 'Sign up & pay £9/mo' : plan === 'pro' ? 'Sign up & pay £19/mo' : 'Sign up free';
+      }
     }
 
     function setTab(tab) {
@@ -549,13 +643,40 @@
       document.getElementById('forgot-box').style.display = (!isIn && !isUp) ? 'block' : 'none';
       document.getElementById('tab-in').className = `btn py-1.5 rounded-lg text-xs ${isIn ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
       document.getElementById('tab-up').className = `btn py-1.5 rounded-lg text-xs ${isUp ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
+      if (isUp) syncSignupPlanUI();
     }
 
-    function openAuth(tab = 'in') {
+    function openAuth(tab = 'in', plan = null) {
       closeMenu();
       document.getElementById('forgot-step2')?.classList.add('hidden');
+      if (plan && document.getElementById('up-plan')) {
+        document.getElementById('up-plan').value = plan;
+      }
       setTab(tab);
       document.getElementById('auth-modal')?.classList.remove('hidden');
+    }
+
+    async function startStripeCheckout(plan) {
+      try {
+        const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
+        const res = await fetch('/api/stripe/checkout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({ plan })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.url) {
+          window.location.href = data.url;
+          return true;
+        }
+        setMsg(data.error || 'Account created. Stripe checkout endpoint is not configured yet.', false);
+      } catch {
+        setMsg('Account created. Connect /api/stripe/checkout to complete payment.', false);
+      }
+      return false;
     }
 
     function setMode(m) {
@@ -732,6 +853,11 @@
         });
       });
 
+      document.querySelectorAll('.pick-plan').forEach((b) => {
+        b.addEventListener('click', () => openAuth('up', b.dataset.plan || 'free'));
+      });
+      document.getElementById('up-plan')?.addEventListener('change', syncSignupPlanUI);
+
       document.getElementById('brand-btn')?.addEventListener('click', () => navigateTo(user ? 'workspace' : 'welcome'));
 
       document.getElementById('open-terms-from-signup')?.addEventListener('click', (e) => {
@@ -752,9 +878,9 @@
         }
       });
 
-      document.getElementById('w-signup')?.addEventListener('click', () => openAuth('up'));
+      document.getElementById('w-signup')?.addEventListener('click', () => openAuth('up', 'free'));
       document.getElementById('w-login')?.addEventListener('click', () => openAuth('in'));
-      document.getElementById('menu-signup')?.addEventListener('click', () => openAuth('up'));
+      document.getElementById('menu-signup')?.addEventListener('click', () => openAuth('up', 'free'));
       document.getElementById('menu-login')?.addEventListener('click', () => openAuth('in'));
       document.getElementById('close-auth')?.addEventListener('click', () => document.getElementById('auth-modal')?.classList.add('hidden'));
       document.getElementById('tab-in')?.addEventListener('click', () => setTab('in'));
@@ -825,14 +951,48 @@
       document.getElementById('signup-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!sb?.auth) return setMsg('Auth unavailable. Refresh the page.', true);
+        const selectedPlan = document.getElementById('up-plan')?.value || 'free';
         try {
-          const { data, error } = await sb.auth.signUp({ email: document.getElementById('up-email').value.trim(), password: document.getElementById('up-pass').value });
+          const { data, error } = await sb.auth.signUp({
+            email: document.getElementById('up-email').value.trim(),
+            password: document.getElementById('up-pass').value,
+            options: { data: { selected_plan: selectedPlan } }
+          });
           if (error) return setMsg(error.message, true);
+          if (selectedPlan === 'base' || selectedPlan === 'pro') {
+            const redirected = await startStripeCheckout(selectedPlan);
+            if (redirected) return;
+          }
           if (data.session && data.user) {
             user = data.user; syncMenu(); await syncAccount(); await loadHistory();
             document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
           } else { setMsg('Check your email to confirm, then log in.', false); }
         } catch (err) { setMsg(err.message || 'Sign up failed. Check your connection.', true); }
+      });
+
+      document.getElementById('stripe-portal-btn')?.addEventListener('click', async () => {
+        const msg = document.getElementById('acc-billing-msg');
+        if (!msg) return;
+        msg.classList.remove('hidden');
+        try {
+          const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
+          const res = await fetch('/api/stripe/portal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.url) { window.location.href = data.url; return; }
+          msg.textContent = data.error || 'Stripe billing portal is not connected yet (/api/stripe/portal).';
+        } catch {
+          msg.textContent = 'Stripe billing portal is not connected yet (/api/stripe/portal).';
+        }
+      });
+
+      document.getElementById('cancel-sub-btn')?.addEventListener('click', () => {
+        const msg = document.getElementById('acc-billing-msg');
+        if (!msg) return;
+        msg.classList.remove('hidden');
+        msg.textContent = 'Use Manage billing (Stripe) to cancel renewal at the end of your current period, or contact support if you are on Free.';
       });
 
       document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
