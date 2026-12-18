@@ -10,10 +10,9 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --canvas: #f4f6f9;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --surface-hover: #f1f5f9;
+      --canvas: #f6f7f9;
+      --paper: #fcfcfd;
+      --surface-tint: #f1f4f8;
       --ink: #0f172a;
       --ink-muted: #475569;
       --ink-subtle: #64748b;
@@ -22,6 +21,7 @@
       --navy: #0b2559;
       --navy-hover: #081b42;
       --navy-tint: rgba(11, 37, 89, 0.06);
+      --paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
     }
 
     * {
@@ -33,27 +33,30 @@
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
       background-color: var(--canvas);
+      background-image: var(--paper-grain);
       color: var(--ink);
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
     }
 
-    .apple-card {
-      background: var(--surface);
+    .paper-sheet {
+      background-color: var(--paper);
+      background-image: var(--paper-grain);
       border: 1px solid var(--hairline);
-      border-radius: 22px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 32px rgba(15, 23, 42, 0.04);
+      border-radius: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 14px 36px rgba(15, 23, 42, 0.04);
     }
 
-    .apple-subcard {
-      background: var(--surface-subtle);
+    .fact-wedge {
+      background: var(--surface-tint);
       border: 1px solid var(--hairline);
       border-radius: 16px;
     }
 
     .box-card {
-      background: var(--surface);
+      background: var(--paper);
+      background-image: var(--paper-grain);
       border: 1px solid var(--hairline);
       border-top: 3.5px solid var(--navy);
       border-radius: 16px;
@@ -68,7 +71,7 @@
     }
 
     .tap-btn {
-      transition: transform 0.12s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       cursor: pointer;
     }
 
@@ -87,14 +90,14 @@
     }
 
     .btn-secondary {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.9);
       color: var(--ink);
       border: 1px solid var(--hairline-strong);
       border-radius: 12px;
     }
 
     .btn-secondary:hover {
-      background: var(--surface-hover);
+      background: var(--surface-tint);
       border-color: #94a3b8;
     }
 
@@ -102,7 +105,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(252, 252, 253, 0.86);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       border-bottom: 1px solid var(--hairline);
@@ -147,7 +150,7 @@
     @keyframes screenFade {
       from {
         opacity: 0;
-        transform: translateY(6px);
+        transform: translateY(7px);
       }
       to {
         opacity: 1;
@@ -156,15 +159,15 @@
     }
 
     .screen-fade {
-      animation: screenFade 0.22s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation: screenFade 0.24s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
   </style>
 </head>
 <body class="flex flex-col selection:bg-[#0b2559] selection:text-white">
 
   <!-- HEADER -->
-  <header class="glass-nav px-4 sm:px-6 md:px-8 h-16 flex items-center">
-    <div class="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 relative">
+  <header class="glass-nav px-4 sm:px-6 md:px-10 h-16 flex items-center">
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-4 relative">
 
       <!-- LEFT: DARK BLUE LOGO + NAME -->
       <button id="header-brand-btn" type="button" class="tap-btn flex items-center gap-3 text-left py-1">
@@ -190,7 +193,7 @@
       </button>
 
       <!-- DROPDOWN MENU -->
-      <div id="dropdown-menu" class="hidden absolute right-0 top-13 w-64 apple-card p-2 z-50 screen-fade">
+      <div id="dropdown-menu" class="hidden absolute right-0 top-13 w-64 paper-sheet p-2 z-50 screen-fade">
         <div id="menu-workspace-items" class="hidden space-y-0.5">
           <button data-nav="workspace" type="button" class="menu-row">
             <span>Workspace</span>
@@ -238,8 +241,8 @@
 
   <!-- AUTH MODAL -->
   <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4">
-    <div id="auth-modal-card" class="apple-card w-full max-w-md p-6 sm:p-7 screen-fade relative">
-      <div class="flex items-center justify-between mb-4">
+    <div id="auth-modal-card" class="paper-sheet w-full max-w-md p-6 sm:p-8 screen-fade relative">
+      <div class="flex items-center justify-between mb-5">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-wider text-[#0b2559]">Double Check</p>
           <h2 id="modal-title" class="text-xl font-semibold tracking-[-0.02em] text-slate-900 mt-0.5">Log in</h2>
@@ -249,7 +252,7 @@
         </button>
       </div>
 
-      <div id="auth-tab-container" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-4">
+      <div id="auth-tab-container" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 mb-5">
         <button id="tab-login" type="button" class="tap-btn py-2 rounded-[9px] text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-2xs">
           Log in
         </button>
@@ -262,14 +265,14 @@
 
       <form id="form-login" class="space-y-4">
         <div>
-          <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <label for="login-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Email
           </label>
-          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+          <input id="login-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-1.5">
             <label for="login-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Password
             </label>
@@ -277,7 +280,7 @@
               Forgot password?
             </button>
           </div>
-          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
         </div>
 
         <button id="login-submit-btn-real" type="submit" class="tap-btn btn-primary w-full py-3 text-sm font-semibold">
@@ -287,17 +290,17 @@
 
       <form id="form-signup" class="hidden space-y-4">
         <div>
-          <label for="signup-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <label for="signup-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Email
           </label>
-          <input id="signup-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+          <input id="signup-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
         </div>
 
         <div>
-          <label for="signup-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+          <label for="signup-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Password (6+ chars)
           </label>
-          <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+          <input id="signup-password" type="password" minlength="6" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
         </div>
 
         <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
@@ -317,10 +320,10 @@
 
         <form id="forgot-request-form" class="space-y-3">
           <div>
-            <label for="forgot-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label for="forgot-email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Email
             </label>
-            <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+            <input id="forgot-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
           </div>
 
           <button id="forgot-submit-btn" type="submit" class="tap-btn btn-primary w-full py-3 text-sm font-semibold">
@@ -330,17 +333,17 @@
 
         <div id="forgot-code-step" class="hidden space-y-3 pt-3 border-t border-slate-200">
           <div>
-            <label for="reset-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label for="reset-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               Reset code
             </label>
-            <input id="reset-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Reset code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-center text-lg font-mono tracking-widest text-slate-900 focus:outline-none focus:border-[#0b2559]" />
+            <input id="reset-code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Reset code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-center text-lg font-mono tracking-widest text-slate-900 focus:outline-none focus:border-[#0b2559]" />
           </div>
 
           <div>
-            <label for="reset-new-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+            <label for="reset-new-password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
               New password
             </label>
-            <input id="reset-new-password" type="password" minlength="6" placeholder="New password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0b2559]" />
+            <input id="reset-new-password" type="password" minlength="6" placeholder="New password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#0b2559]" />
           </div>
 
           <button id="verify-otp-submit-btn" type="button" class="tap-btn btn-primary w-full py-3 text-sm font-semibold">
@@ -355,104 +358,114 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN RESPONSIVE MAIN CONTAINER -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-10 flex flex-col">
+  <!-- MAIN CONTENT WITH SPACIOUS VERTICAL FLOW -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-7 md:px-10 py-8 sm:py-11 md:py-14 flex flex-col">
 
-    <!-- 1. WELCOME PAGE -->
-    <section id="view-welcome" class="hidden flex-1 flex flex-col justify-center space-y-5 md:space-y-6 screen-fade">
-      <div class="apple-card p-6 sm:p-9 md:p-11 space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div class="space-y-3 max-w-2xl">
-            <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-[#0b2559]">
-              Contract Clarity
-            </span>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.025em] text-slate-900 leading-[1.12]">
-              Know what you are signing.
-            </h1>
-            <p class="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed">
-              Turn contracts into a concise, high-detail summary paragraph or an 8-box breakdown from photos, PDFs, or pasted text.
-            </p>
-          </div>
+    <!-- 1. WELCOME PAGE (OPEN PAGE TEXT + COMPACT FACT WEDGES) -->
+    <section id="view-welcome" class="hidden flex-1 flex flex-col justify-between gap-10 md:gap-14 screen-fade">
+      <div class="space-y-6 pt-2 md:pt-4">
+        <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#0b2559]">
+          Contract Clarity
+        </span>
 
-          <div class="flex flex-wrap sm:flex-nowrap md:flex-col items-stretch sm:items-center md:items-stretch gap-3 shrink-0 md:w-48">
-            <button id="welcome-signup-btn" type="button" class="tap-btn btn-primary px-6 py-3 text-sm font-semibold">
-              Sign up
-            </button>
-            <button id="welcome-login-btn" type="button" class="tap-btn btn-secondary px-6 py-3 text-sm font-semibold">
-              Log in
-            </button>
-          </div>
-        </div>
-      </div>
+        <h1 class="text-3xl sm:text-5xl md:text-[3.35rem] font-semibold tracking-[-0.03em] text-slate-900 leading-[1.1] max-w-3xl">
+          Know what you are signing.
+        </h1>
 
-      <div class="apple-card p-6 sm:p-8 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">How It Works</h2>
-          <button id="welcome-instructions-btn" type="button" class="tap-btn text-xs sm:text-sm font-semibold text-[#0b2559] hover:underline">
+        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+          Turn dense agreements into a sharp, detailed summary paragraph or an 8-box breakdown from photos, PDFs, or pasted text. Every summary runs a focused 5-second pass so key obligations, fees, dates, and risks stand out without filler.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+          <button id="welcome-signup-btn" type="button" class="tap-btn btn-primary px-7 py-3 text-sm font-semibold">
+            Sign up
+          </button>
+          <button id="welcome-login-btn" type="button" class="tap-btn btn-secondary px-7 py-3 text-sm font-semibold">
+            Log in
+          </button>
+          <button id="welcome-instructions-btn" type="button" class="tap-btn px-3 py-2 text-sm font-semibold text-[#0b2559] hover:underline">
             Instructions →
           </button>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
-          <div class="apple-subcard p-5 space-y-1.5">
-            <p class="text-sm font-semibold text-slate-900">What We Do</p>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Breaks contracts down into key obligations, fees, dates, termination terms, and risks without filler words.
+      <div class="pt-6 border-t border-slate-200/90 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <div class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-slate-900">What We Do</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Extracts duties, payment rules, renewal dates, exit terms, and risk clauses in plain language.
             </p>
           </div>
 
-          <div class="apple-subcard p-5 space-y-1.5">
-            <p class="text-sm font-semibold text-slate-900">How It Works</p>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Upload a photo or PDF, or paste text in the workspace. Every review runs a 5-second analysis.
+          <div class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-slate-900">How It Works</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Upload a photo or PDF, or paste text in your workspace, then run a 5-second summary.
             </p>
           </div>
 
-          <div class="apple-subcard p-5 space-y-1.5">
-            <p class="text-sm font-semibold text-slate-900">Functions</p>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Switch between a detailed summary paragraph and an 8-box breakdown, with saved contract history.
+          <div class="space-y-1.5">
+            <h2 class="text-sm font-semibold text-slate-900">Functions</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Toggle between a detailed paragraph and an 8-box breakdown, with saved past contracts.
             </p>
+          </div>
+        </div>
+
+        <!-- COMPACT FACT WEDGES ONLY -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-1">
+          <div class="fact-wedge px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pace</p>
+            <p class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">5 Seconds</p>
+          </div>
+          <div class="fact-wedge px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Limit</p>
+            <p class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5">30,000 Chars</p>
+          </div>
+          <div class="fact-wedge px-4 py-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Views</p>
+            <p class="text-sm sm:text-base font-semibold text-[#0b2559] mt-0.5">Paragraph & 8 Boxes</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. WORKSPACE PAGE -->
+    <!-- 2. WORKSPACE PAGE (OPEN PAPER FLOW WITH SPACIOUS CONTROLS) -->
     <section id="view-workspace" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div id="workspace-card" class="apple-card p-5 sm:p-8 md:p-9 space-y-5 md:space-y-6">
-        <div class="flex items-center justify-between gap-3">
-          <div>
+      <div id="workspace-card" class="paper-sheet p-6 sm:p-9 md:p-11 space-y-7">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
+          <div class="space-y-1">
             <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Workspace</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Upload a photo or PDF, or paste contract text below.</p>
+            <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text to generate a summary.</p>
           </div>
-          <span id="file-status-badge" class="text-xs font-medium text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-full shrink-0">
+          <span id="file-status-badge" class="fact-wedge text-xs font-semibold text-slate-700 px-3.5 py-1.5">
             Ready
           </span>
         </div>
 
-        <!-- SMALL UPLOAD PHOTO & UPLOAD PDF BUTTONS SIDE BY SIDE -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- UPLOAD PHOTO & UPLOAD PDF BUTTONS SIDE BY SIDE -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
-          <button id="upload-photo-btn" type="button" class="tap-btn btn-secondary py-3 px-4 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5">
+          <button id="upload-photo-btn" type="button" class="tap-btn btn-secondary py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#0b2559] shrink-0"></span>
             <span>Upload photo</span>
           </button>
 
           <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
-          <button id="upload-pdf-btn" type="button" class="tap-btn btn-secondary py-3 px-4 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5">
+          <button id="upload-pdf-btn" type="button" class="tap-btn btn-secondary py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#1e3a8a] shrink-0"></span>
             <span>Upload PDF</span>
           </button>
         </div>
 
         <!-- PASTE / ENTER TEXT AREA -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
             <label for="legal-text-input" class="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Paste / Enter Text
             </label>
-            <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-4">
               <button id="paste-clipboard-btn" type="button" class="tap-btn text-xs sm:text-sm font-medium text-[#0b2559] hover:underline">
                 Paste text
               </button>
@@ -460,15 +473,15 @@
             </div>
           </div>
 
-          <textarea id="legal-text-input" rows="10" maxlength="30000" placeholder="Paste or enter contract text here..." class="w-full min-h-[220px] md:min-h-[260px] p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 text-sm sm:text-[15px] text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-[#0b2559] transition"></textarea>
+          <textarea id="legal-text-input" rows="11" maxlength="30000" placeholder="Paste or enter contract text here..." class="w-full min-h-[250px] md:min-h-[300px] p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white/90 text-sm sm:text-[15px] text-slate-900 leading-relaxed focus:outline-none focus:border-[#0b2559] transition"></textarea>
         </div>
 
         <!-- SUMMARISE CONTROLS -->
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <button id="clear-workspace-btn" type="button" class="tap-btn btn-secondary px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-slate-600">
+        <div class="flex items-center justify-between gap-4 pt-2">
+          <button id="clear-workspace-btn" type="button" class="tap-btn btn-secondary px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-600">
             Clear
           </button>
-          <button id="summarise-btn" type="button" class="tap-btn btn-primary px-7 sm:px-8 py-3 text-sm font-semibold">
+          <button id="summarise-btn" type="button" class="tap-btn btn-primary px-8 py-3 text-sm font-semibold">
             Summarise
           </button>
         </div>
@@ -477,9 +490,9 @@
 
     <!-- 3. LOADING VIEW (5-SECOND PACED SUMMARY) -->
     <section id="view-loading" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div class="apple-card p-8 sm:p-12 md:p-14 text-center space-y-4 w-full max-w-xl mx-auto">
+      <div class="paper-sheet p-8 sm:p-12 md:p-14 text-center space-y-5 w-full max-w-xl mx-auto">
         <div class="w-9 h-9 border-2 border-slate-200 border-t-[#0b2559] rounded-full animate-spin mx-auto"></div>
-        <div class="space-y-1">
+        <div class="space-y-1.5">
           <h2 class="text-lg sm:text-xl font-semibold text-slate-900">Summarising Contract</h2>
           <p id="loading-stage-text" class="text-xs sm:text-sm text-slate-500">Reviewing clauses and terms...</p>
         </div>
@@ -490,27 +503,27 @@
       </div>
     </section>
 
-    <!-- 4. RESULTS VIEW (PARAGRAPH & 8-BOX BREAKDOWN TOGGLE) -->
-    <section id="view-results" class="hidden flex-1 space-y-5 screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div>
+    <!-- 4. RESULTS VIEW (OPEN PARAGRAPH ON PAGE + 8-BOX BREAKDOWN GRID) -->
+    <section id="view-results" class="hidden flex-1 flex flex-col justify-center screen-fade">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-7">
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-200/80">
+          <div class="space-y-1">
             <h1 id="doc-title-heading" class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Contract Summary</h1>
-            <p id="results-saved-badge" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+            <p id="results-saved-badge" class="text-xs sm:text-sm text-slate-500"></p>
           </div>
 
           <div class="flex items-center gap-2.5">
             <button id="copy-summary-btn" type="button" class="tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
               Copy
             </button>
-            <button id="back-to-workspace-btn" type="button" class="tap-btn btn-primary px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold">
+            <button id="back-to-workspace-btn" type="button" class="tap-btn btn-primary px-5 py-2 text-xs sm:text-sm font-semibold">
               New summary
             </button>
           </div>
         </div>
 
         <!-- MODE TOGGLE -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Summary Mode</span>
           <div class="inline-flex rounded-xl bg-slate-100 p-1">
             <button id="mode-paragraph-btn" type="button" class="tap-btn px-4 py-1.5 rounded-[9px] text-xs sm:text-sm font-semibold bg-[#0b2559] text-white">
@@ -522,9 +535,9 @@
           </div>
         </div>
 
-        <!-- PARAGRAPH VIEW -->
-        <div id="paragraph-view-container" class="apple-subcard p-5 sm:p-6 md:p-7">
-          <p id="summary-paragraph-text" class="text-sm sm:text-base text-slate-800 leading-[1.7]"></p>
+        <!-- OPEN PARAGRAPH DIRECTLY ON THE SHEET -->
+        <div id="paragraph-view-container" class="pt-1">
+          <p id="summary-paragraph-text" class="text-base sm:text-[1.05rem] text-slate-800 leading-[1.78] max-w-4xl"></p>
         </div>
 
         <!-- 8-BOX BREAKDOWN VIEW -->
@@ -535,25 +548,28 @@
     </section>
 
     <!-- 5. PAST CONTRACTS VIEW -->
-    <section id="view-history" class="hidden flex-1 space-y-5 screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-5">
-        <div class="flex items-center justify-between gap-3">
-          <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Past Contracts</h1>
-          <button id="history-workspace-btn" type="button" class="tap-btn btn-primary px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold">
+    <section id="view-history" class="hidden flex-1 flex flex-col justify-center screen-fade">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-6">
+        <div class="flex items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Past Contracts</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Open any saved summary in paragraph or 8-box view.</p>
+          </div>
+          <button id="history-workspace-btn" type="button" class="tap-btn btn-primary px-5 py-2.5 text-xs sm:text-sm font-semibold">
             Workspace
           </button>
         </div>
 
-        <div id="history-list" class="space-y-3 pt-1">
-          <p class="text-sm text-slate-500">Loading...</p>
+        <div id="history-list" class="divide-y divide-slate-200/80">
+          <p class="text-sm text-slate-500 py-4">Loading...</p>
         </div>
       </div>
     </section>
 
-    <!-- 6. MY ACCOUNT VIEW -->
+    <!-- 6. MY ACCOUNT VIEW (OPEN ROWS + COMPACT FACT WEDGES) -->
     <section id="view-account" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-6">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-7">
+        <div class="flex items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
           <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">My Account</h1>
           <button id="account-workspace-btn" type="button" class="tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
             Workspace
@@ -561,23 +577,23 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="apple-subcard p-5 space-y-1">
+          <div class="fact-wedge p-4 sm:p-5 space-y-1">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Email</p>
             <p id="account-email-val" class="text-sm sm:text-base font-semibold text-slate-900 break-all">—</p>
           </div>
 
-          <div class="apple-subcard p-5 space-y-1">
+          <div class="fact-wedge p-4 sm:p-5 space-y-1">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Plan</p>
             <p id="account-plan-val" class="text-sm sm:text-base font-semibold text-[#0b2559]">Free</p>
           </div>
 
-          <div class="apple-subcard p-5 space-y-1">
+          <div class="fact-wedge p-4 sm:p-5 space-y-1">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved Contracts</p>
             <p id="account-saved-count-val" class="text-sm sm:text-base font-semibold text-slate-900 tabular-nums">0</p>
           </div>
         </div>
 
-        <div class="apple-subcard p-5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+        <div class="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600">
           <span>Max size: <strong>30,000 chars</strong> · Review pace: <strong>5 seconds</strong></span>
           <button id="account-logout-btn" type="button" class="tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold text-red-600 border-red-200 hover:bg-red-50">
             Log out
@@ -588,9 +604,14 @@
 
     <!-- 7. INSTRUCTIONS VIEW -->
     <section id="view-instructions" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-4">
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Instructions</h1>
-        <ol class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed list-decimal list-inside">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-6">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Instructions</h1>
+          <button data-nav="workspace" type="button" class="nav-back-btn tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+            Back
+          </button>
+        </div>
+        <ol class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed list-decimal list-inside max-w-3xl">
           <li><strong>Add contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste/enter text in the workspace.</li>
           <li><strong>Summarise:</strong> Click <strong>Summarise</strong> and wait 5 seconds for analysis.</li>
           <li><strong>Switch view:</strong> Toggle between <strong>Paragraph</strong> and <strong>8-Box Breakdown</strong>.</li>
@@ -601,9 +622,14 @@
 
     <!-- 8. TERMS AND CONDITIONS VIEW -->
     <section id="view-terms" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-4">
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Terms and Conditions</h1>
-        <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-6">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">Terms and Conditions</h1>
+          <button type="button" class="nav-home-btn tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+            Back
+          </button>
+        </div>
+        <div class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
           <p><strong>Informational use:</strong> Double Check provides informational contract summaries, not legal advice.</p>
           <p><strong>Independent review:</strong> Always read full agreements yourself or consult a qualified lawyer before signing.</p>
           <p><strong>Acceptable use:</strong> Do not upload unlawful material or attempt to bypass rate limits or security checks.</p>
@@ -613,9 +639,14 @@
 
     <!-- 9. ABOUT VIEW -->
     <section id="view-about" class="hidden flex-1 flex flex-col justify-center screen-fade">
-      <div class="apple-card p-5 sm:p-8 md:p-9 space-y-4">
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">About</h1>
-        <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+      <div class="paper-sheet p-6 sm:p-9 md:p-11 space-y-6">
+        <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-slate-900">About</h1>
+          <button type="button" class="nav-home-btn tap-btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+            Back
+          </button>
+        </div>
+        <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
           Double Check turns contracts into clear, concise summaries—offering a detailed, no-fluff paragraph or an 8-box breakdown so key terms and risks are easy to spot.
         </p>
       </div>
@@ -623,7 +654,7 @@
 
   </main>
 
-  <footer class="border-t border-slate-200/80 bg-white/75 py-4 px-4 text-center text-xs text-slate-500">
+  <footer class="border-t border-slate-200/80 bg-[#fcfcfd]/85 py-4 px-4 text-center text-xs text-slate-500">
     Double Check — Informational summaries only. Not legal advice.
   </footer>
 
@@ -955,9 +986,9 @@
 
       if (!currentUser) {
         listEl.innerHTML = `
-          <div class="apple-subcard p-6 text-center space-y-3">
+          <div class="py-8 text-center space-y-3">
             <p class="text-sm text-slate-600">Log in to view past contracts.</p>
-            <button id="history-login-btn" type="button" class="tap-btn btn-primary px-4 py-2 text-xs font-semibold">
+            <button id="history-login-btn" type="button" class="tap-btn btn-primary px-5 py-2 text-xs font-semibold">
               Log in
             </button>
           </div>
@@ -968,7 +999,7 @@
 
       if (!pastSummaries.length) {
         listEl.innerHTML = `
-          <div class="apple-subcard p-6 text-center space-y-1">
+          <div class="py-8 text-center space-y-1">
             <p class="text-sm font-semibold text-slate-800">No saved contracts</p>
             <p class="text-xs text-slate-500">Summaries you create will appear here.</p>
           </div>
@@ -981,16 +1012,16 @@
         const para = item.executive_summary || item.summary || item.detailedParagraph || item.executiveSummary || '';
         const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString() : '';
         return `
-          <div class="apple-subcard p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white transition">
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-[#0b2559] shrink-0"></span>
                 <h3 class="text-sm sm:text-base font-semibold text-slate-900 truncate">${escapeHtml(title)}</h3>
                 ${dateStr ? `<span class="text-xs text-slate-400 shrink-0">${escapeHtml(dateStr)}</span>` : ''}
               </div>
-              <p class="text-xs sm:text-sm text-slate-600 line-clamp-2">${escapeHtml(para)}</p>
+              <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 pl-4.5">${escapeHtml(para)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 pl-4.5 sm:pl-0">
               <button data-idx="${idx}" data-mode="paragraph" type="button" class="open-past-btn tap-btn btn-secondary px-3.5 py-2 text-xs font-semibold">
                 Paragraph
               </button>
@@ -1477,6 +1508,18 @@
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-nav');
           if (target) showView(target);
+        });
+      });
+
+      document.querySelectorAll('.nav-back-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showView(currentUser ? 'workspace' : 'welcome');
+        });
+      });
+
+      document.querySelectorAll('.nav-home-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showView(currentUser ? 'workspace' : 'welcome');
         });
       });
 
