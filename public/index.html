@@ -140,10 +140,6 @@
       <div class="space-y-0.5">
         <button id="menu-welcome" data-view="welcome" type="button" class="nav-go menu-link"><span>Welcome</span></button>
         <button data-view="workspace" type="button" class="nav-go menu-link"><span>Workspace</span></button>
-        <button data-view="history" type="button" class="nav-go menu-link">
-          <span>Past</span>
-          <span id="menu-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
-        </button>
         <button data-view="contacts" type="button" class="nav-go menu-link">
           <span>Saved Contacts</span>
           <span id="menu-contacts-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
@@ -259,13 +255,13 @@
           </div>
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">03 · Compare</p>
-            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown, then reopen past summaries anytime.</p>
+            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown without storing your contracts.</p>
           </div>
         </div>
         <div class="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <p class="text-sm font-semibold text-slate-900">Want a step-by-step walkthrough?</p>
-            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and past history work before creating an account.</p>
+            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and private session summaries work before creating an account.</p>
           </div>
           <button data-view="instructions" type="button" class="nav-go btn btn-ghost px-5 py-2.5 text-sm font-semibold shrink-0">Read Instructions</button>
         </div>
@@ -276,7 +272,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div class="space-y-1">
             <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Plans &amp; Pricing</h2>
-            <p class="text-sm text-slate-600">Start free, or upgrade via Stripe when you need higher volume and past history.</p>
+            <p class="text-sm text-slate-600">Start free, or upgrade via Stripe when you need higher volume and priority checks.</p>
           </div>
           <span class="text-xs font-medium text-[#0b2559]">Cancel anytime in My Account</span>
         </div>
@@ -303,7 +299,7 @@
               <p class="text-sm text-slate-600">For renters, freelancers, and everyday contract checks.</p>
               <ul class="pt-3 space-y-2 text-xs text-slate-700">
                 <li>• Paragraph + 8-Box breakdown</li>
-                <li>• Past summaries &amp; Saved Contacts</li>
+                <li>• Saved Contacts directory</li>
                 <li>• Stripe billing &amp; instant cancellation</li>
               </ul>
             </div>
@@ -375,7 +371,7 @@
     <section id="view-workspace" class="hidden w-full space-y-8 fade-up">
       <div class="space-y-2 px-1">
         <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Workspace</h1>
-        <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text to generate a summary.</p>
+        <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text to generate a summary. Contracts are not saved to your account.</p>
       </div>
 
       <div class="surface p-6 sm:p-7 space-y-3">
@@ -449,23 +445,8 @@
       </div>
 
       <div class="surface p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600">
-        <span>Need to check another clause or compare against past agreements?</span>
-        <button data-view="history" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">View Past</button>
-      </div>
-    </section>
-
-    <!-- PAST -->
-    <section id="view-history" class="hidden w-full space-y-8 fade-up">
-      <div class="surface p-6 sm:p-9 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Past</h1>
-            <p class="text-sm text-slate-500 mt-1">Summaries appear here automatically in Paragraph or 8-Box mode.</p>
-          </div>
-          <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Workspace</button>
-        </div>
-        <p id="history-msg" class="hidden px-3 py-2 rounded-xl text-xs font-medium border bg-red-50 text-red-700 border-red-200"></p>
-        <div id="history-list" class="divide-y divide-slate-200/80"></div>
+        <span>Need to look up a counterparty or solicitor details?</span>
+        <button data-view="contacts" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">Saved Contacts</button>
       </div>
     </section>
 
@@ -527,7 +508,7 @@
           <li><strong>Sign up or log in:</strong> Pick Free, Base, or Pro and create an account with your email and password.</li>
           <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
           <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
-          <li><strong>Past history &amp; contacts:</strong> Signed-in summaries appear automatically under <strong>Past</strong>, and you can store key people under <strong>Saved Contacts</strong>.</li>
+          <li><strong>Session-only privacy:</strong> Summaries are not stored in your account; copy anything you need before leaving, and keep counterparties under <strong>Saved Contacts</strong>.</li>
           <li><strong>Manage or cancel anytime:</strong> Use <strong>My Account</strong> to open the Stripe billing portal or cancel future renewals.</li>
         </ol>
       </div>
@@ -546,8 +527,8 @@
             <p class="text-slate-600">A single paragraph helps you grasp the whole deal in context, while the 8-box breakdown separates fees, renewals, liability, and red flags for quick checking.</p>
           </div>
           <div class="space-y-1">
-            <p class="font-semibold text-slate-900">Designed for everyday devices</p>
-            <p class="text-slate-600">Works on phones, tablets, and laptops with a quiet interface and a blue visual identity matching the logo.</p>
+            <p class="font-semibold text-slate-900">Privacy by default</p>
+            <p class="text-slate-600">Contract summaries are not persisted to a database history, reducing exposure if your account is ever accessed.</p>
           </div>
         </div>
       </div>
@@ -611,7 +592,7 @@
       console.error('Supabase init error:', err);
     }
 
-    let user = null, resetEmail = '', history = [], contacts = [], currentRes = null, viewMode = 'para', activeView = 'welcome', returnToSignupModal = false;
+    let user = null, resetEmail = '', contacts = [], currentRes = null, viewMode = 'para', activeView = 'welcome', returnToSignupModal = false;
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const shake = (id) => { const el = document.getElementById(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
@@ -644,10 +625,9 @@
       activeView = target;
       closeMenu();
       syncMenu();
-      ['welcome','workspace','loading','results','history','contacts','account','instructions','about','terms'].forEach((v) => {
+      ['welcome','workspace','loading','results','contacts','account','instructions','about','terms'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== target);
       });
-      if (target === 'history' && user) loadHistory();
       if (target === 'contacts' && user) loadContacts();
       if (target === 'account') syncAccount();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -727,7 +707,7 @@
       document.getElementById('m-boxes').className = `btn px-4 py-1.5 rounded-lg text-xs font-semibold ${!para ? 'bg-[#0b2559] text-white' : 'text-slate-600'}`;
     }
 
-    function renderResult(r, note = '', m = 'para') {
+    function renderResult(r, note = 'Not saved — session only', m = 'para') {
       const para = r.detailedParagraph || r.executiveSummary || '';
       const rawBoxes = r.boxes || {};
       const boxes = {};
@@ -744,26 +724,7 @@
       setMode(m);
     }
 
-    async function autoSaveSummary() {
-      if (!currentRes || !user || !sb) return;
-      document.getElementById('res-note').textContent = 'Saving to Past...';
-      try {
-        const { error } = await sb.from('summaries').insert({
-          user_id: user.id,
-          title: currentRes.title || 'Summary',
-          executive_summary: currentRes.para || '',
-          boxes: currentRes.boxes || null
-        });
-        if (error) throw error;
-        document.getElementById('res-note').textContent = 'Saved automatically to Past';
-        await loadHistory();
-      } catch (err) {
-        document.getElementById('res-note').textContent = `Could not auto-save: ${err.message || 'Check Supabase summaries table.'}`;
-      }
-    }
-
     async function syncAccount() {
-      document.getElementById('menu-count').textContent = String(history.length);
       document.getElementById('acc-contacts-count').textContent = String(contacts.length);
       document.getElementById('menu-contacts-count').textContent = String(contacts.length);
       if (!user) { document.getElementById('acc-email').textContent = '—'; document.getElementById('acc-plan').textContent = 'Free'; return; }
@@ -774,56 +735,6 @@
         const p = data?.plan || data?.tier || 'Free';
         document.getElementById('acc-plan').textContent = String(p).charAt(0).toUpperCase() + String(p).slice(1);
       } catch {}
-    }
-
-    function renderHistory() {
-      const el = document.getElementById('history-list');
-      document.getElementById('menu-count').textContent = String(history.length);
-      if (!el) return;
-      if (!user) {
-        el.innerHTML = '<div class="py-8 text-center space-y-3"><p class="text-sm text-slate-500">Log in to view past summaries.</p><button id="hist-login-btn" type="button" class="btn btn-primary px-5 py-2 text-xs font-semibold">Log in</button></div>';
-        document.getElementById('hist-login-btn')?.addEventListener('click', () => openAuth('in'));
-        return;
-      }
-      if (!history.length) { el.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">No past summaries yet.</p>'; return; }
-      el.innerHTML = history.map((it, i) => `
-        <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-sm font-semibold truncate">${esc(it.title || 'Summary')}</p>
-            <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">${esc(it.executive_summary || it.summary || '')}</p>
-          </div>
-          <div class="flex gap-2 shrink-0">
-            <button data-i="${i}" data-m="para" type="button" class="open-h btn btn-ghost px-3 py-1.5 text-xs font-semibold">Paragraph</button>
-            <button data-i="${i}" data-m="boxes" type="button" class="open-h btn btn-primary px-3 py-1.5 text-xs font-semibold">8 boxes</button>
-            ${it.id ? `<button data-id="${esc(it.id)}" type="button" class="del-h btn btn-ghost px-3 py-1.5 text-xs font-semibold text-red-600">Delete</button>` : ''}
-          </div>
-        </div>`).join('');
-      el.querySelectorAll('.open-h').forEach((b) => b.addEventListener('click', () => {
-        const row = history[Number(b.dataset.i)];
-        if (!row) return;
-        const p = row.executive_summary || row.summary || '';
-        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'From Past', b.dataset.m);
-        navigateTo('results');
-      }));
-      el.querySelectorAll('.del-h').forEach((b) => b.addEventListener('click', async () => {
-        if (!sb || !user) return;
-        const { error } = await sb.from('summaries').delete().eq('id', b.dataset.id).eq('user_id', user.id);
-        if (error) return showBanner('history-msg', error.message, true);
-        showBanner('history-msg', '', false);
-        loadHistory();
-      }));
-    }
-
-    async function loadHistory() {
-      if (!user || !sb) { history = []; renderHistory(); return; }
-      try {
-        const { data, error } = await sb.from('summaries').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-        if (error) { showBanner('history-msg', `Could not load summaries: ${error.message}`, true); return; }
-        showBanner('history-msg', '', false);
-        if (Array.isArray(data)) { history = data; renderHistory(); }
-      } catch (err) {
-        showBanner('history-msg', `Could not load summaries: ${err.message}`, true);
-      }
     }
 
     function renderContacts() {
@@ -902,11 +813,8 @@
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
         doneRef.done = true; await timer;
         const p = data.parsed || data;
-        renderResult(p, user ? 'Saving to Past...' : '', 'para');
+        renderResult(p, 'Not saved — session only', 'para');
         navigateTo('results');
-        if (user && sb) {
-          await autoSaveSummary();
-        }
       } catch (e) {
         doneRef.done = true; await timer;
         navigateTo('workspace'); shake('ws-card'); alert(e.message || 'Error summarising.');
@@ -1051,7 +959,7 @@
         try {
           const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('in-email').value.trim(), password: document.getElementById('in-pass').value });
           if (error) return setMsg(error.message, true);
-          user = data.user; syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
+          user = data.user; syncMenu(); await syncAccount(); await loadContacts();
           document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
         } catch (err) { setMsg(err.message || 'Load failed. Check your connection.', true); }
       });
@@ -1072,7 +980,7 @@
             if (redirected) return;
           }
           if (data.session && data.user) {
-            user = data.user; syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
+            user = data.user; syncMenu(); await syncAccount(); await loadContacts();
             document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
           } else { setMsg('Check your email to confirm, then log in.', false); }
         } catch (err) { setMsg(err.message || 'Sign up failed. Check your connection.', true); }
@@ -1126,7 +1034,7 @@
           const { error: uErr } = await sb.auth.updateUser({ password });
           if (uErr) return setMsg(uErr.message, true);
           user = (await sb.auth.getUser()).data?.user || user;
-          syncMenu(); await syncAccount(); await loadHistory(); await loadContacts();
+          syncMenu(); await syncAccount(); await loadContacts();
           setMsg('Password updated.', false);
           setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace'); }, 700);
         } catch (err) {
@@ -1137,8 +1045,8 @@
       const doLogout = async () => {
         closeMenu();
         await sb?.auth?.signOut();
-        user = null; history = []; contacts = [];
-        syncMenu(); renderHistory(); renderContacts(); await syncAccount();
+        user = null; contacts = []; currentRes = null;
+        syncMenu(); renderContacts(); await syncAccount();
         navigateTo('welcome');
       };
       document.getElementById('logout-btn')?.addEventListener('click', doLogout);
@@ -1149,8 +1057,8 @@
           user = (await sb.auth.getSession()).data?.session?.user || null;
         } catch {}
         syncMenu(); await syncAccount();
-        if (user) { await loadHistory(); await loadContacts(); navigateTo('workspace'); }
-        else { renderHistory(); renderContacts(); navigateTo('welcome'); }
+        if (user) { await loadContacts(); navigateTo('workspace'); }
+        else { renderContacts(); navigateTo('welcome'); }
       } else { navigateTo('welcome'); }
     });
   </script>
