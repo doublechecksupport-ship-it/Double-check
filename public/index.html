@@ -141,7 +141,7 @@
         <button id="menu-welcome" data-view="welcome" type="button" class="nav-go menu-link"><span>Welcome</span></button>
         <button data-view="workspace" type="button" class="nav-go menu-link"><span>Workspace</span></button>
         <button data-view="history" type="button" class="nav-go menu-link">
-          <span>Past Contracts</span>
+          <span>Past</span>
           <span id="menu-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
         </button>
         <button data-view="contacts" type="button" class="nav-go menu-link">
@@ -259,13 +259,13 @@
           </div>
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">03 · Compare</p>
-            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown, then reopen saved contracts anytime.</p>
+            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown, then reopen past summaries anytime.</p>
           </div>
         </div>
         <div class="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <p class="text-sm font-semibold text-slate-900">Want a step-by-step walkthrough?</p>
-            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and saved history work before creating an account.</p>
+            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and past history work before creating an account.</p>
           </div>
           <button data-view="instructions" type="button" class="nav-go btn btn-ghost px-5 py-2.5 text-sm font-semibold shrink-0">Read Instructions</button>
         </div>
@@ -276,7 +276,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div class="space-y-1">
             <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Plans &amp; Pricing</h2>
-            <p class="text-sm text-slate-600">Start free, or upgrade via Stripe when you need higher volume and saved history.</p>
+            <p class="text-sm text-slate-600">Start free, or upgrade via Stripe when you need higher volume and past history.</p>
           </div>
           <span class="text-xs font-medium text-[#0b2559]">Cancel anytime in My Account</span>
         </div>
@@ -303,7 +303,7 @@
               <p class="text-sm text-slate-600">For renters, freelancers, and everyday contract checks.</p>
               <ul class="pt-3 space-y-2 text-xs text-slate-700">
                 <li>• Paragraph + 8-Box breakdown</li>
-                <li>• Saved Past Contracts &amp; Contacts</li>
+                <li>• Past summaries &amp; Saved Contacts</li>
                 <li>• Stripe billing &amp; instant cancellation</li>
               </ul>
             </div>
@@ -450,17 +450,17 @@
 
       <div class="surface p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600">
         <span>Need to check another clause or compare against past agreements?</span>
-        <button data-view="history" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">View Past Contracts</button>
+        <button data-view="history" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">View Past</button>
       </div>
     </section>
 
-    <!-- PAST CONTRACTS -->
+    <!-- PAST -->
     <section id="view-history" class="hidden w-full space-y-8 fade-up">
       <div class="surface p-6 sm:p-9 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Past Contracts</h1>
-            <p class="text-sm text-slate-500 mt-1">Summaries are saved automatically to your account in Paragraph or 8-Box mode.</p>
+            <h1 class="text-2xl font-semibold tracking-tight">Past</h1>
+            <p class="text-sm text-slate-500 mt-1">Summaries appear here automatically in Paragraph or 8-Box mode.</p>
           </div>
           <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Workspace</button>
         </div>
@@ -503,7 +503,6 @@
         <div class="space-y-3 text-sm border-y border-slate-200/80 py-5">
           <div class="flex justify-between gap-4"><span class="text-slate-500">Email</span><span id="acc-email" class="font-medium truncate">—</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Plan</span><span id="acc-plan" class="font-semibold text-[#0b2559]">Free</span></div>
-          <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contracts</span><span id="acc-count" class="font-medium tabular-nums">0</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contacts</span><span id="acc-contacts-count" class="font-medium tabular-nums">0</span></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -528,7 +527,7 @@
           <li><strong>Sign up or log in:</strong> Pick Free, Base, or Pro and create an account with your email and password.</li>
           <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
           <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
-          <li><strong>Auto-saved history &amp; contacts:</strong> Signed-in summaries save automatically to <strong>Past Contracts</strong>, and you can store key people under <strong>Saved Contacts</strong>.</li>
+          <li><strong>Past history &amp; contacts:</strong> Signed-in summaries appear automatically under <strong>Past</strong>, and you can store key people under <strong>Saved Contacts</strong>.</li>
           <li><strong>Manage or cancel anytime:</strong> Use <strong>My Account</strong> to open the Stripe billing portal or cancel future renewals.</li>
         </ol>
       </div>
@@ -747,7 +746,7 @@
 
     async function autoSaveSummary() {
       if (!currentRes || !user || !sb) return;
-      document.getElementById('res-note').textContent = 'Saving to Past Contracts...';
+      document.getElementById('res-note').textContent = 'Saving to Past...';
       try {
         const { error } = await sb.from('summaries').insert({
           user_id: user.id,
@@ -756,7 +755,7 @@
           boxes: currentRes.boxes || null
         });
         if (error) throw error;
-        document.getElementById('res-note').textContent = 'Saved automatically to your account';
+        document.getElementById('res-note').textContent = 'Saved automatically to Past';
         await loadHistory();
       } catch (err) {
         document.getElementById('res-note').textContent = `Could not auto-save: ${err.message || 'Check Supabase summaries table.'}`;
@@ -764,7 +763,6 @@
     }
 
     async function syncAccount() {
-      document.getElementById('acc-count').textContent = String(history.length);
       document.getElementById('menu-count').textContent = String(history.length);
       document.getElementById('acc-contacts-count').textContent = String(contacts.length);
       document.getElementById('menu-contacts-count').textContent = String(contacts.length);
@@ -781,14 +779,13 @@
     function renderHistory() {
       const el = document.getElementById('history-list');
       document.getElementById('menu-count').textContent = String(history.length);
-      document.getElementById('acc-count').textContent = String(history.length);
       if (!el) return;
       if (!user) {
-        el.innerHTML = '<div class="py-8 text-center space-y-3"><p class="text-sm text-slate-500">Log in to view past contracts.</p><button id="hist-login-btn" type="button" class="btn btn-primary px-5 py-2 text-xs font-semibold">Log in</button></div>';
+        el.innerHTML = '<div class="py-8 text-center space-y-3"><p class="text-sm text-slate-500">Log in to view past summaries.</p><button id="hist-login-btn" type="button" class="btn btn-primary px-5 py-2 text-xs font-semibold">Log in</button></div>';
         document.getElementById('hist-login-btn')?.addEventListener('click', () => openAuth('in'));
         return;
       }
-      if (!history.length) { el.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">No saved contracts yet.</p>'; return; }
+      if (!history.length) { el.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">No past summaries yet.</p>'; return; }
       el.innerHTML = history.map((it, i) => `
         <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
@@ -805,7 +802,7 @@
         const row = history[Number(b.dataset.i)];
         if (!row) return;
         const p = row.executive_summary || row.summary || '';
-        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'Saved to your account', b.dataset.m);
+        renderResult({ title: row.title || 'Summary', detailedParagraph: p, boxes: row.boxes }, 'From Past', b.dataset.m);
         navigateTo('results');
       }));
       el.querySelectorAll('.del-h').forEach((b) => b.addEventListener('click', async () => {
@@ -905,7 +902,7 @@
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
         doneRef.done = true; await timer;
         const p = data.parsed || data;
-        renderResult(p, user ? 'Saving to Past Contracts...' : '', 'para');
+        renderResult(p, user ? 'Saving to Past...' : '', 'para');
         navigateTo('results');
         if (user && sb) {
           await autoSaveSummary();
