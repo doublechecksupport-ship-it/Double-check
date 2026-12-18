@@ -137,43 +137,25 @@
     <nav id="menu-drop" aria-label="Main navigation" class="hidden fixed sm:absolute top-[4.25rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-72 max-h-[calc(100dvh-5.5rem)] overflow-y-auto surface p-2.5 z-50 fade-up">
       <p class="px-3 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pages</p>
       <div class="space-y-0.5">
-        <button data-view="welcome" type="button" class="nav-go menu-link">
-          <span>Welcome</span>
-        </button>
-        <button data-view="workspace" type="button" class="nav-go menu-link">
-          <span>Workspace</span>
-        </button>
+        <button data-view="welcome" type="button" class="nav-go menu-link"><span>Welcome</span></button>
+        <button data-view="workspace" type="button" class="nav-go menu-link"><span>Workspace</span></button>
         <button data-view="history" type="button" class="nav-go menu-link">
           <span>Past Contracts</span>
           <span id="menu-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button data-view="account" type="button" class="nav-go menu-link">
-          <span>My Account</span>
-        </button>
-        <button data-view="instructions" type="button" class="nav-go menu-link">
-          <span>Instructions</span>
-        </button>
-        <button data-view="about" type="button" class="nav-go menu-link">
-          <span>About</span>
-        </button>
-        <button data-view="terms" type="button" class="nav-go menu-link">
-          <span>Terms and Conditions</span>
-        </button>
+        <button data-view="account" type="button" class="nav-go menu-link"><span>My Account</span></button>
+        <button data-view="instructions" type="button" class="nav-go menu-link"><span>Instructions</span></button>
+        <button data-view="about" type="button" class="nav-go menu-link"><span>About</span></button>
+        <button data-view="terms" type="button" class="nav-go menu-link"><span>Terms and Conditions</span></button>
       </div>
 
       <div id="menu-authed" class="hidden border-t border-slate-200/80 mt-2 pt-2">
-        <button id="logout-btn" type="button" class="menu-link font-semibold text-red-600 hover:bg-red-50 hover:text-red-700">
-          <span>Log out</span>
-        </button>
+        <button id="logout-btn" type="button" class="menu-link font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"><span>Log out</span></button>
       </div>
 
       <div id="menu-guest" class="border-t border-slate-200/80 mt-2 pt-2 space-y-0.5">
-        <button id="menu-signup" type="button" class="menu-link font-semibold text-[#0b2559]">
-          <span>Sign up</span>
-        </button>
-        <button id="menu-login" type="button" class="menu-link font-semibold">
-          <span>Log in</span>
-        </button>
+        <button id="menu-signup" type="button" class="menu-link font-semibold text-[#0b2559]"><span>Sign up</span></button>
+        <button id="menu-login" type="button" class="menu-link font-semibold"><span>Log in</span></button>
       </div>
     </nav>
   </header>
@@ -238,9 +220,7 @@
     <!-- WELCOME -->
     <section id="view-welcome" class="hidden w-full space-y-14 fade-up">
       <div class="text-center space-y-5 max-w-2xl mx-auto pt-2">
-        <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.08]">
-          Know what you sign.
-        </h1>
+        <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.08]">Know what you sign.</h1>
         <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
           Turn dense agreements into clear summaries from photos, PDFs, or pasted text—so you spot duties, fees, renewal dates, and risks before committing.
         </p>
@@ -256,21 +236,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">01 · Input</p>
-            <p class="text-sm text-slate-700 leading-relaxed">
-              Upload a photo of a printed page, drop in a PDF, or paste contract text up to 30,000 characters.
-            </p>
+            <p class="text-sm text-slate-700 leading-relaxed">Upload a photo of a printed page, drop in a PDF, or paste contract text up to 30,000 characters.</p>
           </div>
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">02 · Review</p>
-            <p class="text-sm text-slate-700 leading-relaxed">
-              A 5-second analysis checks obligations, pricing, notice windows, liability caps, and exit terms.
-            </p>
+            <p class="text-sm text-slate-700 leading-relaxed">A 5-second analysis checks obligations, pricing, notice windows, liability caps, and exit terms.</p>
           </div>
           <div class="space-y-2">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">03 · Compare</p>
-            <p class="text-sm text-slate-700 leading-relaxed">
-              Switch between a tight summary paragraph and an 8-box breakdown, then reopen saved contracts anytime.
-            </p>
+            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown, then reopen saved contracts anytime.</p>
           </div>
         </div>
       </div>
@@ -316,36 +290,37 @@
       </div>
     </section>
 
-    <!-- WORKSPACE -->
+    <!-- WORKSPACE (SPACED APART INTO SEPARATE BLOCKS, NO "READY" BADGE) -->
     <section id="view-workspace" class="hidden w-full space-y-8 fade-up">
-      <div id="ws-card" class="surface p-6 sm:p-9 space-y-6">
-        <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-semibold tracking-tight">Workspace</h1>
-          <span id="ws-status" class="text-xs font-medium text-[#0b2559]">Ready</span>
-        </div>
+      <div class="space-y-2 px-1">
+        <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Workspace</h1>
+        <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text to generate a summary.</p>
+      </div>
 
-        <div class="grid grid-cols-2 gap-3">
+      <div class="surface p-6 sm:p-7 space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Import document</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <input id="photo-input" type="file" accept="image/*" class="hidden" />
-          <button id="photo-btn" type="button" class="btn btn-ghost py-2.5 px-3 text-xs sm:text-sm font-medium">Upload photo</button>
+          <button id="photo-btn" type="button" class="btn btn-ghost py-3 px-4 text-sm font-medium">Upload photo</button>
           <input id="pdf-input" type="file" accept="application/pdf,.pdf" class="hidden" />
-          <button id="pdf-btn" type="button" class="btn btn-ghost py-2.5 px-3 text-xs sm:text-sm font-medium">Upload PDF</button>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <button id="paste-btn" type="button" class="btn text-[#0b2559] font-medium hover:underline">Paste text</button>
-            <span id="char-count" class="tabular-nums">0 / 30,000</span>
-          </div>
-          <textarea id="contract-text" rows="10" maxlength="30000" placeholder="Paste or type contract text here..." class="w-full p-4 rounded-2xl border border-slate-200 bg-white/90 text-sm leading-relaxed focus:outline-none focus:border-[#0b2559]"></textarea>
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <button id="clear-btn" type="button" class="btn btn-ghost px-4 py-2.5 text-xs sm:text-sm text-slate-600">Clear</button>
-          <button id="sum-btn" type="button" class="btn btn-primary px-7 py-2.5 text-sm font-semibold">Summarise</button>
+          <button id="pdf-btn" type="button" class="btn btn-ghost py-3 px-4 text-sm font-medium">Upload PDF</button>
         </div>
       </div>
 
-      <div class="surface p-6 sm:p-8 space-y-3 text-sm text-slate-600 leading-relaxed">
+      <div id="ws-card" class="surface p-6 sm:p-8 space-y-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <button id="paste-btn" type="button" class="btn text-[#0b2559] font-semibold hover:underline">Paste text</button>
+          <span id="char-count" class="tabular-nums">0 / 30,000</span>
+        </div>
+        <textarea id="contract-text" rows="11" maxlength="30000" placeholder="Paste or type contract text here..." class="w-full p-4 rounded-2xl border border-slate-200 bg-white/95 text-sm leading-relaxed focus:outline-none focus:border-[#0b2559]"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 px-1">
+        <button id="clear-btn" type="button" class="btn btn-ghost px-5 py-3 text-sm text-slate-600">Clear</button>
+        <button id="sum-btn" type="button" class="btn btn-primary px-8 py-3 text-sm font-semibold">Summarise</button>
+      </div>
+
+      <div class="surface p-6 sm:p-8 space-y-2 text-sm text-slate-600 leading-relaxed">
         <p class="font-semibold text-slate-900">Quick tip before you summarise</p>
         <p>Remove names, account numbers, or bank details if you don't need them in the summary, and verify key figures against the original clauses.</p>
       </div>
@@ -702,11 +677,24 @@
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
         doneRef.done = true; await timer;
         const p = data.parsed || data;
+        let saved = false;
         if (user && sb) {
-          await sb.from('summaries').insert({ user_id: user.id, title: p.title || 'Summary', executive_summary: p.detailedParagraph || p.executiveSummary || '', boxes: p.boxes || null }).catch(() => {});
-          await loadHistory();
+          try {
+            const { error: saveErr } = await sb.from('summaries').insert({
+              user_id: user.id,
+              title: p.title || 'Summary',
+              executive_summary: p.detailedParagraph || p.executiveSummary || '',
+              boxes: p.boxes || null
+            });
+            if (!saveErr) {
+              saved = true;
+              await loadHistory();
+            }
+          } catch (saveErr) {
+            console.warn('Could not save summary to history:', saveErr);
+          }
         }
-        renderResult(p, user ? 'Saved' : '', 'para');
+        renderResult(p, saved ? 'Saved' : '', 'para');
         navigateTo('results');
       } catch (e) {
         doneRef.done = true; await timer;
@@ -778,18 +766,19 @@
       document.getElementById('pdf-btn')?.addEventListener('click', () => document.getElementById('pdf-input')?.click());
       document.getElementById('photo-input')?.addEventListener('change', async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
-        document.getElementById('ws-status').textContent = 'Reading photo...';
+        const btn = document.getElementById('photo-btn');
+        if (btn) btn.textContent = 'Reading photo...';
         try {
           const { data } = await window.Tesseract.recognize(f, 'eng');
           if (!data?.text?.trim()) throw new Error('No text found.');
           ta.value = data.text.trim().slice(0, MAX_CHARS); updCount();
-          document.getElementById('ws-status').textContent = 'Photo loaded';
-        } catch (err) { document.getElementById('ws-status').textContent = 'Ready'; shake('ws-card'); alert(err.message); }
-        e.target.value = '';
+        } catch (err) { shake('ws-card'); alert(err.message); }
+        finally { if (btn) btn.textContent = 'Upload photo'; e.target.value = ''; }
       });
       document.getElementById('pdf-input')?.addEventListener('change', async (e) => {
         const f = e.target.files?.[0]; if (!f) return;
-        document.getElementById('ws-status').textContent = 'Reading PDF...';
+        const btn = document.getElementById('pdf-btn');
+        if (btn) btn.textContent = 'Reading PDF...';
         try {
           const pdf = await window.pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
           const pages = [];
@@ -800,16 +789,15 @@
           }
           if (!pages.length) throw new Error('No text found.');
           ta.value = pages.join('\n\n').slice(0, MAX_CHARS); updCount();
-          document.getElementById('ws-status').textContent = 'PDF loaded';
-        } catch (err) { document.getElementById('ws-status').textContent = 'Ready'; shake('ws-card'); alert(err.message); }
-        e.target.value = '';
+        } catch (err) { shake('ws-card'); alert(err.message); }
+        finally { if (btn) btn.textContent = 'Upload PDF'; e.target.value = ''; }
       });
 
       document.getElementById('paste-btn')?.addEventListener('click', async () => {
         try { const c = await navigator.clipboard?.readText(); if (c?.trim()) { ta.value = c.trim().slice(0, MAX_CHARS); updCount(); } } catch {}
         ta?.focus();
       });
-      document.getElementById('clear-btn')?.addEventListener('click', () => { if (ta) { ta.value = ''; updCount(); } document.getElementById('ws-status').textContent = 'Ready'; });
+      document.getElementById('clear-btn')?.addEventListener('click', () => { if (ta) { ta.value = ''; updCount(); } });
       document.getElementById('sum-btn')?.addEventListener('click', runSummarise);
       document.getElementById('new-sum-btn')?.addEventListener('click', () => navigateTo('workspace'));
       document.getElementById('m-para')?.addEventListener('click', () => setMode('para'));
