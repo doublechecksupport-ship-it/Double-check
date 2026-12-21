@@ -43,12 +43,10 @@
       box-shadow: 0 20px 50px -18px rgba(11, 37, 89, 0.22), 0 0 0 1px rgba(11, 37, 89, 0.04);
     }
 
-    .blue-glow-ring {
-      box-shadow: 0 0 36px -6px rgba(29, 78, 216, 0.28);
-    }
+    .blue-glow-ring { box-shadow: 0 0 36px -6px rgba(29, 78, 216, 0.28); }
 
     .btn {
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
       cursor: pointer;
     }
     .btn:active { transform: scale(0.975); }
@@ -68,10 +66,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
     }
-    .btn-ghost:hover {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-    }
+    .btn-ghost:hover { background: #f1f5f9; border-color: #cbd5e1; }
 
     .menu-link {
       width: 100%;
@@ -87,15 +82,8 @@
       transition: background-color 0.14s ease, color 0.14s ease;
       cursor: pointer;
     }
-    .menu-link:hover {
-      background: rgba(11, 37, 89, 0.07);
-      color: var(--navy);
-    }
-    .menu-link.is-active {
-      background: rgba(11, 37, 89, 0.09);
-      color: var(--navy);
-      font-weight: 600;
-    }
+    .menu-link:hover { background: rgba(11, 37, 89, 0.07); color: var(--navy); }
+    .menu-link.is-active { background: rgba(11, 37, 89, 0.09); color: var(--navy); font-weight: 600; }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -113,8 +101,8 @@
 </head>
 <body class="flex flex-col selection:bg-[#0b2559] selection:text-white">
 
-  <!-- EDGE-TO-EDGE HEADER -->
-  <header class="sticky top-0 z-40 h-16 px-4 sm:px-6 flex items-center justify-between bg-white/80 backdrop-blur-md border-b border-slate-200/70">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 h-16 px-4 sm:px-6 flex items-center justify-between gap-3 bg-white/80 backdrop-blur-md border-b border-slate-200/70">
     <button id="brand-btn" type="button" class="btn flex items-center gap-2.5 text-left shrink-0">
       <svg class="w-8 h-8 shrink-0 rounded-lg blue-glow-ring" viewBox="0 0 120 140" fill="none" aria-label="Double Check">
         <path d="M16 14C16 7.4 21.4 2 28 2H74L104 32V126C104 132.6 98.6 138 92 138H28C21.4 138 16 132.6 16 126V14Z" fill="#0b2559"/>
@@ -127,14 +115,20 @@
       <span class="font-semibold text-lg tracking-tight text-slate-900">Double Check</span>
     </button>
 
-    <!-- BARE THREE LINES (NO BUBBLE) ON THE VERY RIGHT -->
-    <button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" class="btn w-10 h-10 flex flex-col items-center justify-center gap-[5px] shrink-0">
-      <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
-      <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
-      <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
-    </button>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- CHECKS REMAINING INDICATOR -->
+      <button id="header-usage-btn" type="button" class="hidden btn items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-xs font-medium text-slate-700 border border-slate-200/80">
+        <span id="header-usage-dot" class="w-1.5 h-1.5 rounded-full bg-[#0b2559]"></span>
+        <span id="header-usage-text">3 of 3 free checks left</span>
+      </button>
 
-    <!-- CLEAN, FULL-FIT DROPDOWN MENU -->
+      <button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" class="btn w-10 h-10 flex flex-col items-center justify-center gap-[5px] shrink-0">
+        <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
+        <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
+        <span class="w-5 h-[2px] bg-slate-900 rounded-full"></span>
+      </button>
+    </div>
+
     <nav id="menu-drop" aria-label="Main navigation" class="hidden fixed sm:absolute top-[4.25rem] left-3 right-3 sm:left-auto sm:right-5 sm:w-72 max-h-[calc(100dvh-5.5rem)] overflow-y-auto surface p-2.5 z-50 fade-up">
       <p class="px-3 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pages</p>
       <div class="space-y-0.5">
@@ -144,7 +138,7 @@
           <span>Saved Contacts</span>
           <span id="menu-contacts-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button data-view="account" type="button" class="nav-go menu-link"><span>My Account</span></button>
+        <button data-view="account" type="button" class="nav-go menu-link"><span>Account &amp; Billing</span></button>
         <button data-view="instructions" type="button" class="nav-go menu-link"><span>Instructions</span></button>
         <button data-view="about" type="button" class="nav-go menu-link"><span>About</span></button>
         <button data-view="terms" type="button" class="nav-go menu-link"><span>Terms and Conditions</span></button>
@@ -155,7 +149,7 @@
       </div>
 
       <div id="menu-guest" class="border-t border-slate-200/80 mt-2 pt-2 space-y-0.5">
-        <button id="menu-signup" type="button" class="menu-link font-semibold text-[#0b2559]"><span>Sign up</span></button>
+        <button id="menu-signup" type="button" class="menu-link font-semibold text-[#0b2559]"><span>Start Free Trial</span></button>
         <button id="menu-login" type="button" class="menu-link font-semibold"><span>Log in</span></button>
       </div>
     </nav>
@@ -186,17 +180,8 @@
       </form>
 
       <form id="signup-form" class="hidden space-y-3">
-        <div class="space-y-1">
-          <label for="up-plan" class="block text-xs font-medium text-slate-600">Plan</label>
-          <select id="up-plan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]">
-            <option value="free">Free Trial — 3 checks (no card required)</option>
-            <option value="base">Base — £15.99/month</option>
-            <option value="pro">Pro — £28.99/month</option>
-            <option value="team">Team — £99/month</option>
-          </select>
-        </div>
-        <p id="up-paywall-note" class="hidden px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-700 leading-relaxed">
-          Paid plans renew monthly via Stripe. You can cancel anytime in <strong>My Account</strong> before your next billing date.
+        <p class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+          Starts on the <strong>Free Trial</strong> (3 document checks, no card required). Upgrade anytime inside Account &amp; Billing.
         </p>
         <input id="up-email" type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
         <input id="up-pass" type="password" minlength="6" required placeholder="Password (6+ characters)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#0b2559]" />
@@ -204,12 +189,10 @@
           <input id="up-terms" type="checkbox" required class="mt-0.5 shrink-0" />
           <span>
             I accept the
-            <button id="open-terms-from-signup" type="button" class="btn text-[#0b2559] font-semibold underline underline-offset-2 hover:text-[#081b42]">
-              Terms and Conditions
-            </button>
+            <button id="open-terms-from-signup" type="button" class="btn text-[#0b2559] font-semibold underline underline-offset-2">Terms and Conditions</button>
           </span>
         </label>
-        <button id="up-submit-btn" type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Start Free Trial</button>
+        <button type="submit" class="btn btn-primary w-full py-2.5 text-sm font-semibold">Start Free Trial</button>
       </form>
 
       <div id="forgot-box" class="hidden space-y-3">
@@ -227,13 +210,13 @@
     </div>
   </div>
 
-  <!-- PAYWALL MODAL (402 LIMIT REACHED) -->
-  <div id="paywall-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4">
-    <div class="surface w-full max-w-2xl p-6 sm:p-8 space-y-6 fade-up">
+  <!-- PAYWALL MODAL -->
+  <div id="paywall-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="surface w-full max-w-2xl p-6 sm:p-8 space-y-6 my-auto fade-up">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">Upgrade Required</p>
-          <h2 class="text-2xl font-semibold text-slate-900 mt-1">Continue with Double Check</h2>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">Upgrade to Double Check</p>
+          <h2 class="text-2xl font-semibold text-slate-900 mt-1">Catch costly contract traps before you sign.</h2>
           <p id="paywall-reason" class="text-sm text-slate-600 mt-1">
             You have used all 3 free trial document checks. Choose a plan to continue.
           </p>
@@ -274,10 +257,64 @@
     </div>
   </div>
 
-  <!-- SCROLL-FRIENDLY CENTRED STAGE -->
+  <!-- CANCELLATION WALL MODAL -->
+  <div id="cancel-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="surface w-full max-w-md p-6 sm:p-7 space-y-5 my-auto fade-up">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="cancel-title" class="text-lg font-semibold text-slate-900">Cancel subscription</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Quick check-in before we cancel your plan.</p>
+        </div>
+        <button id="close-cancel" type="button" class="btn w-7 h-7 rounded-full bg-slate-100 text-xs text-slate-600 shrink-0">✕</button>
+      </div>
+
+      <!-- STEP 1: REASON SURVEY -->
+      <div id="cancel-step-1" class="space-y-2">
+        <p class="text-xs font-medium text-slate-700">Why are you thinking of leaving?</p>
+        <div class="space-y-1.5">
+          <button data-reason="Not signing contracts right now" type="button" class="cancel-reason-btn btn btn-ghost w-full px-3.5 py-2.5 text-left text-xs font-medium">Not signing contracts right now</button>
+          <button data-reason="Too expensive" type="button" class="cancel-reason-btn btn btn-ghost w-full px-3.5 py-2.5 text-left text-xs font-medium">Too expensive</button>
+          <button data-reason="Missing a feature" type="button" class="cancel-reason-btn btn btn-ghost w-full px-3.5 py-2.5 text-left text-xs font-medium">Missing a feature</button>
+          <button data-reason="Found another tool" type="button" class="cancel-reason-btn btn btn-ghost w-full px-3.5 py-2.5 text-left text-xs font-medium">Found another tool</button>
+          <button data-reason="Other" type="button" class="cancel-reason-btn btn btn-ghost w-full px-3.5 py-2.5 text-left text-xs font-medium">Other</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: TAILORED RETENTION / FEEDBACK -->
+      <div id="cancel-step-2" class="hidden space-y-4">
+        <div id="cancel-retention-box" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <p id="cancel-retention-title" class="text-sm font-semibold text-slate-900"></p>
+          <p id="cancel-retention-body" class="text-xs text-slate-600 leading-relaxed"></p>
+          <button id="cancel-pause-btn" type="button" class="hidden btn btn-primary w-full py-2 text-xs font-semibold mt-1">Pause instead (coming soon)</button>
+        </div>
+        <div id="cancel-feedback-wrap" class="hidden space-y-1.5">
+          <label for="cancel-feedback" class="block text-xs font-medium text-slate-600">Optional feedback</label>
+          <textarea id="cancel-feedback" rows="3" placeholder="Tell us what feature or change would help..." class="w-full p-3 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-[#0b2559]"></textarea>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button id="cancel-back-1" type="button" class="btn btn-ghost flex-1 py-2.5 text-xs font-semibold">Back</button>
+          <button id="cancel-to-confirm" type="button" class="btn btn-primary flex-1 py-2.5 text-xs font-semibold">Continue</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CONFIRMATION -->
+      <div id="cancel-step-3" class="hidden space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          If you confirm, your subscription status will be set to <strong>canceled</strong> and you will keep access until the end of your current billing period.
+        </p>
+        <p id="cancel-status-msg" class="hidden rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-slate-700"></p>
+        <div class="flex items-center gap-2">
+          <button id="cancel-keep-btn" type="button" class="btn btn-ghost flex-1 py-2.5 text-xs font-semibold">Keep my plan</button>
+          <button id="cancel-confirm-btn" type="button" class="btn flex-1 py-2.5 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white">Confirm cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN STAGE -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
 
-    <!-- WELCOME (GUEST-ONLY VIEW) -->
+    <!-- WELCOME -->
     <section id="view-welcome" class="hidden w-full space-y-14 fade-up">
       <div class="text-center space-y-5 max-w-2xl mx-auto pt-2">
         <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 leading-[1.08]">Know what you sign.</h1>
@@ -292,95 +329,44 @@
       </div>
 
       <div class="surface p-7 sm:p-10 space-y-8">
-        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">How Double Check works</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-7">
-          <div class="space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">01 · Input</p>
-            <p class="text-sm text-slate-700 leading-relaxed">Upload a photo of a printed page, drop in a PDF, or paste contract text up to 30,000 characters.</p>
-          </div>
-          <div class="space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">02 · Review</p>
-            <p class="text-sm text-slate-700 leading-relaxed">A 5-second analysis checks obligations, pricing, notice windows, liability caps, and exit terms.</p>
-          </div>
-          <div class="space-y-2">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">03 · Compare</p>
-            <p class="text-sm text-slate-700 leading-relaxed">Switch between a tight summary paragraph and an 8-box breakdown without storing your contracts.</p>
-          </div>
-        </div>
-        <div class="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <p class="text-sm font-semibold text-slate-900">Want a step-by-step walkthrough?</p>
-            <p class="text-sm text-slate-600">See how OCR uploads, text limits, and private session summaries work before creating an account.</p>
-          </div>
-          <button data-view="instructions" type="button" class="nav-go btn btn-ghost px-5 py-2.5 text-sm font-semibold shrink-0">Read Instructions</button>
-        </div>
-      </div>
-
-      <!-- PRICING TIERS -->
-      <div id="pricing-section" class="surface p-7 sm:p-10 space-y-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div class="space-y-1">
-            <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Plans &amp; Pricing</h2>
-            <p class="text-sm text-slate-600">Start with 3 free checks, then pick a plan when you need more.</p>
-          </div>
-          <span class="text-xs font-medium text-[#0b2559]">Cancel anytime in My Account</span>
-        </div>
-
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Plans &amp; Pricing</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="rounded-2xl border border-slate-200 bg-white/95 p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Base</p>
-              <p class="text-3xl font-semibold text-slate-900">£15.99 <span class="text-sm font-normal text-slate-500">/ month</span></p>
-              <p class="text-sm text-slate-600">For renters, freelancers, and regular contract checks.</p>
-              <ul class="pt-3 space-y-2 text-xs text-slate-700">
-                <li>• Paragraph + 8-Box breakdown</li>
-                <li>• Saved Contacts directory</li>
-                <li>• Monthly allowance with Stripe billing</li>
-              </ul>
+              <p class="text-3xl font-semibold text-slate-900">£15.99 <span class="text-sm font-normal text-slate-500">/ mo</span></p>
+              <p class="text-sm text-slate-600">Regular contract checks &amp; 8-box breakdown.</p>
             </div>
-            <button data-plan="base" type="button" class="pick-plan btn btn-ghost w-full py-2.5 text-xs font-semibold">Choose Base</button>
+            <button type="button" class="w-upgrade-btn btn btn-ghost w-full py-2.5 text-xs font-semibold">Upgrade later</button>
           </div>
-
           <div class="rounded-2xl border-2 border-[#0b2559] bg-white p-6 flex flex-col justify-between space-y-6 shadow-sm">
             <div class="space-y-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-[#0b2559]">Pro</p>
-              <p class="text-3xl font-semibold text-slate-900">£28.99 <span class="text-sm font-normal text-slate-500">/ month</span></p>
-              <p class="text-sm text-slate-600">For heavy document review and frequent checks.</p>
-              <ul class="pt-3 space-y-2 text-xs text-slate-700">
-                <li>• Everything in Base</li>
-                <li>• Higher monthly check limit</li>
-                <li>• Priority processing</li>
-              </ul>
+              <p class="text-3xl font-semibold text-slate-900">£28.99 <span class="text-sm font-normal text-slate-500">/ mo</span></p>
+              <p class="text-sm text-slate-600">Higher monthly volume &amp; priority review.</p>
             </div>
-            <button data-plan="pro" type="button" class="pick-plan btn btn-primary w-full py-2.5 text-xs font-semibold">Choose Pro</button>
+            <button type="button" class="w-upgrade-btn btn btn-primary w-full py-2.5 text-xs font-semibold">Start Free Trial</button>
           </div>
-
           <div class="rounded-2xl border border-slate-200 bg-white/95 p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-2">
               <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Team</p>
-              <p class="text-3xl font-semibold text-slate-900">£99 <span class="text-sm font-normal text-slate-500">/ month</span></p>
-              <p class="text-sm text-slate-600">For agencies, startups, and shared teams.</p>
-              <ul class="pt-3 space-y-2 text-xs text-slate-700">
-                <li>• Everything in Pro</li>
-                <li>• High-volume team allowance</li>
-                <li>• Centralised billing</li>
-              </ul>
+              <p class="text-3xl font-semibold text-slate-900">£99 <span class="text-sm font-normal text-slate-500">/ mo</span></p>
+              <p class="text-sm text-slate-600">Shared allowance &amp; billing for teams.</p>
             </div>
-            <button data-plan="team" type="button" class="pick-plan btn btn-ghost w-full py-2.5 text-xs font-semibold">Choose Team</button>
+            <button type="button" class="w-upgrade-btn btn btn-ghost w-full py-2.5 text-xs font-semibold">Contact / Start Trial</button>
           </div>
         </div>
-
-        <p class="text-xs text-slate-500 leading-relaxed">
-          Free Trial includes 3 document checks with no credit card required upfront. Paid plans (£15.99, £28.99, £99/month) will process via Stripe when live billing is enabled.
-        </p>
       </div>
     </section>
 
     <!-- WORKSPACE -->
     <section id="view-workspace" class="hidden w-full space-y-8 fade-up">
-      <div class="space-y-2 px-1">
-        <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Workspace</h1>
-        <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text to generate a summary. Contracts are not saved to your account.</p>
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div class="space-y-1">
+          <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Workspace</h1>
+          <p class="text-sm text-slate-600">Add a contract by photo, PDF, or text. Contracts are not saved to your account.</p>
+        </div>
+        <button id="ws-usage-pill" type="button" class="btn px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-700">3 of 3 free checks left</button>
       </div>
 
       <div class="surface p-6 sm:p-7 space-y-3">
@@ -447,11 +433,6 @@
           <div id="res-boxes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
       </div>
-
-      <div class="surface p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-600">
-        <span>Need to look up a counterparty or solicitor details?</span>
-        <button data-view="contacts" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">Saved Contacts</button>
-      </div>
     </section>
 
     <!-- SAVED CONTACTS -->
@@ -460,7 +441,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-semibold tracking-tight">Saved Contacts</h1>
-            <p class="text-sm text-slate-500 mt-1">Keep landlords, clients, solicitors, or contract counterparties in one place.</p>
+            <p class="text-sm text-slate-500 mt-1">Keep landlords, clients, or solicitors in one place.</p>
           </div>
           <button data-view="workspace" type="button" class="nav-go btn btn-ghost px-4 py-2 text-xs font-semibold">Workspace</button>
         </div>
@@ -478,24 +459,31 @@
       </div>
     </section>
 
-    <!-- MY ACCOUNT -->
+    <!-- ACCOUNT & BILLING -->
     <section id="view-account" class="hidden w-full max-w-xl mx-auto space-y-8 fade-up">
       <div class="surface p-6 sm:p-9 space-y-6">
         <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-semibold tracking-tight">My Account</h1>
+          <h1 class="text-2xl font-semibold tracking-tight">Account &amp; Billing</h1>
           <button data-view="workspace" type="button" class="nav-go btn btn-ghost px-3.5 py-1.5 text-xs font-semibold">Workspace</button>
         </div>
         <div class="space-y-3 text-sm border-y border-slate-200/80 py-5">
           <div class="flex justify-between gap-4"><span class="text-slate-500">Email</span><span id="acc-email" class="font-medium truncate">—</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Plan</span><span id="acc-plan" class="font-semibold text-[#0b2559]">Free</span></div>
-          <div class="flex justify-between gap-4"><span class="text-slate-500">Checks used</span><span id="acc-usage" class="font-medium tabular-nums">0 / 3</span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Usage</span><span id="acc-usage" class="font-medium tabular-nums">0 / 3 checks</span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Status</span><span id="acc-status" class="font-medium capitalize">trialing</span></div>
           <div class="flex justify-between gap-4"><span class="text-slate-500">Saved contacts</span><span id="acc-contacts-count" class="font-medium tabular-nums">0</span></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button id="open-upgrade-btn" type="button" class="btn btn-primary px-4 py-2 text-xs font-semibold">Upgrade plan</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="open-upgrade-btn" type="button" class="btn btn-primary px-4 py-2 text-xs font-semibold">Upgrade plan</button>
+            <button id="open-portal-btn" type="button" class="btn btn-ghost px-4 py-2 text-xs font-semibold">Manage billing</button>
+          </div>
+          <button id="open-cancel-btn" type="button" class="btn text-xs font-medium text-slate-500 hover:text-red-600 underline underline-offset-2">Cancel subscription</button>
+        </div>
+        <p id="acc-billing-msg" class="hidden rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-xs text-slate-700"></p>
+        <div class="pt-3 border-t border-slate-200/70">
           <button id="acc-logout" type="button" class="btn btn-ghost px-4 py-2 text-xs font-semibold text-red-600">Log out</button>
         </div>
-        <p id="acc-billing-msg" class="hidden text-xs text-slate-600"></p>
       </div>
     </section>
 
@@ -507,11 +495,10 @@
           <button data-view="workspace" type="button" class="nav-go btn btn-primary px-4 py-2 text-xs font-semibold">Go to Workspace</button>
         </div>
         <ol class="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed list-decimal list-inside">
-          <li><strong>Start your Free Trial:</strong> Create an account with no card required to get 3 free document checks.</li>
-          <li><strong>Add your contract:</strong> Click <strong>Upload photo</strong>, <strong>Upload PDF</strong>, or paste text into the <strong>Workspace</strong>.</li>
-          <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and let the 5-second review finish.</li>
-          <li><strong>Session-only privacy:</strong> Summaries are not stored in your account; copy anything you need before leaving.</li>
-          <li><strong>Upgrade when ready:</strong> Choose Base (£15.99/mo), Pro (£28.99/mo), or Team (£99/mo) once you reach your limit.</li>
+          <li><strong>Start your Free Trial:</strong> Sign up with no card required to get 3 free document checks.</li>
+          <li><strong>Add your contract:</strong> Upload a photo, upload a PDF, or paste text into the Workspace.</li>
+          <li><strong>Run the summary:</strong> Click <strong>Summarise</strong> and review the plain-English paragraph and 8-box breakdown.</li>
+          <li><strong>Session-only privacy:</strong> Contracts are never saved to your account—copy anything you need before leaving.</li>
         </ol>
       </div>
     </section>
@@ -521,18 +508,8 @@
       <div class="surface p-7 sm:p-10 space-y-5">
         <h1 class="text-2xl font-semibold tracking-tight">About Double Check</h1>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Double Check is built for people who want a fast, structured second pass over agreements before signing—without wading through dense walls of legal formatting.
+          Double Check gives you a fast, structured second pass over agreements before signing—without wading through dense legal formatting.
         </p>
-        <div class="pt-4 border-t border-slate-200/80 space-y-4 text-sm text-slate-700 leading-relaxed">
-          <div class="space-y-1">
-            <p class="font-semibold text-slate-900">Why two formats?</p>
-            <p class="text-slate-600">A single paragraph helps you grasp the whole deal in context, while the 8-box breakdown separates fees, renewals, liability, and red flags for quick checking.</p>
-          </div>
-          <div class="space-y-1">
-            <p class="font-semibold text-slate-900">Privacy by default</p>
-            <p class="text-slate-600">Contract summaries are not persisted to a database history, reducing exposure if your account is ever accessed.</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -543,27 +520,26 @@
           <h1 class="text-2xl font-semibold tracking-tight">Terms and Conditions</h1>
           <button id="terms-back-btn" type="button" class="btn btn-primary px-4 py-2 text-xs font-semibold">Back</button>
         </div>
-        <div class="space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed">
-          <div class="space-y-1.5">
-            <p class="font-semibold text-slate-900">1. Informational summaries only</p>
-            <p class="text-slate-600">Double Check does not provide legal representation or formal legal advice. Summaries may miss subtle jurisdiction-specific clauses or OCR errors.</p>
-          </div>
-          <div class="space-y-1.5">
-            <p class="font-semibold text-slate-900">2. Plans &amp; billing</p>
-            <p class="text-slate-600">New accounts start on a Free Trial with 3 document checks. Paid plans (Base £15.99/mo, Pro £28.99/mo, Team £99/mo) renew monthly via Stripe once live billing is connected.</p>
-          </div>
-          <div class="space-y-1.5">
-            <p class="font-semibold text-slate-900">3. Acceptable use &amp; accounts</p>
-            <p class="text-slate-600">You are responsible for the documents you upload and for keeping your account credentials secure. Do not submit unlawful material or abuse service limits.</p>
-          </div>
+        <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+          <p><strong>1. Informational summaries only:</strong> Double Check does not provide legal advice or representation.</p>
+          <p><strong>2. Plans &amp; billing:</strong> New accounts start on a Free Trial with 3 document checks. Paid plans (Base £15.99/mo, Pro £28.99/mo, Team £99/mo) will bill monthly via Stripe once live billing is connected.</p>
+          <p><strong>3. Privacy:</strong> Uploaded contracts are processed for the active session and not stored in a database history.</p>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer class="py-6 px-5 text-center text-xs text-slate-400 border-t border-slate-200/60">
-    Double Check · Informational summaries only, not legal advice.
+  <!-- TRUST FOOTER -->
+  <footer class="py-6 px-5 border-t border-slate-200/60">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>AI-generated summaries for informational purposes only—not legal advice.</p>
+      <div class="flex items-center gap-4">
+        <button data-view="terms" type="button" class="nav-go btn hover:text-slate-900">Terms</button>
+        <a href="#privacy" onclick="alert('Privacy Policy: Contracts are session-only and never stored.'); return false;" class="hover:text-slate-900">Privacy Policy</a>
+        <a href="mailto:support@doublecheck.app" class="hover:text-slate-900">Support</a>
+      </div>
+    </div>
   </footer>
 
   <script>
@@ -588,14 +564,11 @@
     ];
 
     let sb = null;
-    try {
-      sb = window.supabase?.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-    } catch (err) {
-      console.error('Supabase init error:', err);
-    }
+    try { sb = window.supabase?.createClient ? window.supabase.createClient(SB_URL, SB_KEY) : null; } catch {}
 
     let user = null, resetEmail = '', contacts = [], currentRes = null, viewMode = 'para', activeView = 'welcome', returnToSignupModal = false;
-    let usageState = { plan_tier: 'free', checks_used: 0, checks_limit: 3 };
+    let cancelReason = '';
+    let usageState = { plan_tier: 'free', checks_used: 0, checks_limit: 3, subscription_status: 'trialing' };
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const shake = (id) => { const el = document.getElementById(id); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
@@ -614,15 +587,42 @@
     }
 
     function openPaywall(reason) {
-      const reasonEl = document.getElementById('paywall-reason');
-      const statusEl = document.getElementById('paywall-status');
-      if (reasonEl && reason) reasonEl.textContent = reason;
-      if (statusEl) { statusEl.classList.add('hidden'); statusEl.textContent = ''; }
+      const r = document.getElementById('paywall-reason');
+      const s = document.getElementById('paywall-status');
+      if (r && reason) r.textContent = reason;
+      if (s) { s.classList.add('hidden'); s.textContent = ''; }
       document.getElementById('paywall-modal')?.classList.remove('hidden');
     }
+    const closePaywall = () => document.getElementById('paywall-modal')?.classList.add('hidden');
 
-    function closePaywall() {
-      document.getElementById('paywall-modal')?.classList.add('hidden');
+    function openCancelModal() {
+      cancelReason = '';
+      document.getElementById('cancel-step-1')?.classList.remove('hidden');
+      document.getElementById('cancel-step-2')?.classList.add('hidden');
+      document.getElementById('cancel-step-3')?.classList.add('hidden');
+      document.getElementById('cancel-status-msg')?.classList.add('hidden');
+      document.getElementById('cancel-feedback').value = '';
+      document.getElementById('cancel-modal')?.classList.remove('hidden');
+    }
+    const closeCancelModal = () => document.getElementById('cancel-modal')?.classList.add('hidden');
+
+    function syncUsageIndicators() {
+      const remaining = Math.max(0, usageState.checks_limit - usageState.checks_used);
+      const isFree = String(usageState.plan_tier || 'free').toLowerCase() === 'free';
+      const label = `${remaining} of ${usageState.checks_limit} ${isFree ? 'free ' : ''}checks left`;
+
+      const hBtn = document.getElementById('header-usage-btn');
+      const hTxt = document.getElementById('header-usage-text');
+      const hDot = document.getElementById('header-usage-dot');
+      const wsPill = document.getElementById('ws-usage-pill');
+
+      if (hBtn) {
+        hBtn.classList.toggle('hidden', !user);
+        hBtn.classList.toggle('inline-flex', !!user);
+      }
+      if (hTxt) hTxt.textContent = label;
+      if (hDot) hDot.className = `w-1.5 h-1.5 rounded-full ${remaining === 0 ? 'bg-red-500' : 'bg-[#0b2559]'}`;
+      if (wsPill) wsPill.textContent = label;
     }
 
     function syncMenu() {
@@ -638,8 +638,7 @@
       if (!opts.keepModalReturn) returnToSignupModal = false;
       const target = (name === 'welcome' && user) ? 'workspace' : name;
       activeView = target;
-      closeMenu();
-      syncMenu();
+      closeMenu(); syncMenu();
       ['welcome','workspace','loading','results','contacts','account','instructions','about','terms'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== target);
       });
@@ -656,21 +655,6 @@
       if (err) shake('auth-card');
     }
 
-    function syncSignupPlanUI() {
-      const plan = document.getElementById('up-plan')?.value || 'free';
-      const note = document.getElementById('up-paywall-note');
-      const btn = document.getElementById('up-submit-btn');
-      const isPaid = plan === 'base' || plan === 'pro' || plan === 'team';
-      note?.classList.toggle('hidden', !isPaid);
-      if (btn) {
-        btn.textContent =
-          plan === 'base' ? 'Sign up & pay £15.99/mo' :
-          plan === 'pro' ? 'Sign up & pay £28.99/mo' :
-          plan === 'team' ? 'Sign up & pay £99/mo' :
-          'Start Free Trial';
-      }
-    }
-
     function setTab(tab) {
       document.getElementById('auth-msg')?.classList.add('hidden');
       const isIn = tab === 'in', isUp = tab === 'up';
@@ -681,15 +665,11 @@
       document.getElementById('forgot-box').style.display = (!isIn && !isUp) ? 'block' : 'none';
       document.getElementById('tab-in').className = `btn py-1.5 rounded-lg text-xs ${isIn ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
       document.getElementById('tab-up').className = `btn py-1.5 rounded-lg text-xs ${isUp ? 'font-semibold bg-white shadow-2xs' : 'font-medium text-slate-600'}`;
-      if (isUp) syncSignupPlanUI();
     }
 
-    function openAuth(tab = 'in', plan = null) {
+    function openAuth(tab = 'in') {
       closeMenu();
       document.getElementById('forgot-step2')?.classList.add('hidden');
-      if (plan && document.getElementById('up-plan')) {
-        document.getElementById('up-plan').value = plan;
-      }
       setTab(tab);
       document.getElementById('auth-modal')?.classList.remove('hidden');
     }
@@ -699,34 +679,16 @@
         const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
         const res = await fetch('/api/stripe/checkout', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {})
-          },
+          headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify({ plan })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.url) {
-          window.location.href = data.url;
-          return true;
-        }
-        const msg = data.message || data.error || 'Checkout is stubbed until Stripe keys are connected.';
-        if (statusEl) {
-          statusEl.textContent = msg;
-          statusEl.classList.remove('hidden');
-        } else {
-          setMsg(msg, false);
-        }
+        if (res.ok && data.url) { window.location.href = data.url; return; }
+        const msg = data.message || data.error || 'Billing will launch once Stripe keys are connected.';
+        if (statusEl) { statusEl.textContent = msg; statusEl.classList.remove('hidden'); }
       } catch {
-        const msg = 'Could not reach /api/stripe/checkout placeholder.';
-        if (statusEl) {
-          statusEl.textContent = msg;
-          statusEl.classList.remove('hidden');
-        } else {
-          setMsg(msg, false);
-        }
+        if (statusEl) { statusEl.textContent = 'Could not reach /api/stripe/checkout placeholder.'; statusEl.classList.remove('hidden'); }
       }
-      return false;
     }
 
     function setMode(m) {
@@ -761,25 +723,30 @@
       if (!user) {
         document.getElementById('acc-email').textContent = '—';
         document.getElementById('acc-plan').textContent = 'Free';
-        document.getElementById('acc-usage').textContent = '0 / 3';
+        document.getElementById('acc-usage').textContent = '0 / 3 checks';
+        document.getElementById('acc-status').textContent = 'trialing';
+        syncUsageIndicators();
         return;
       }
       document.getElementById('acc-email').textContent = user.email || '—';
       if (sb) {
         try {
-          const { data } = await sb.from('profiles').select('plan_tier,checks_used,checks_limit').eq('id', user.id).maybeSingle();
+          const { data } = await sb.from('profiles').select('plan_tier,checks_used,checks_limit,subscription_status').eq('id', user.id).maybeSingle();
           if (data) {
             usageState = {
               plan_tier: data.plan_tier || 'free',
               checks_used: Number(data.checks_used ?? 0),
-              checks_limit: Number(data.checks_limit ?? 3)
+              checks_limit: Number(data.checks_limit ?? 3),
+              subscription_status: data.subscription_status || 'trialing'
             };
           }
         } catch {}
       }
-      const label = String(usageState.plan_tier || 'free');
-      document.getElementById('acc-plan').textContent = label.charAt(0).toUpperCase() + label.slice(1);
-      document.getElementById('acc-usage').textContent = `${usageState.checks_used} / ${usageState.checks_limit}`;
+      const p = String(usageState.plan_tier || 'free');
+      document.getElementById('acc-plan').textContent = p.charAt(0).toUpperCase() + p.slice(1);
+      document.getElementById('acc-usage').textContent = `${usageState.checks_used} / ${usageState.checks_limit} checks`;
+      document.getElementById('acc-status').textContent = usageState.subscription_status || 'trialing';
+      syncUsageIndicators();
     }
 
     function renderContacts() {
@@ -815,7 +782,7 @@
       if (!user || !sb) { contacts = []; renderContacts(); return; }
       try {
         const { data, error } = await sb.from('contacts').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-        if (error) { showBanner('contacts-msg', `Could not load contacts: ${error.message}`, true); return; }
+        if (error) return showBanner('contacts-msg', `Could not load contacts: ${error.message}`, true);
         showBanner('contacts-msg', '', false);
         if (Array.isArray(data)) { contacts = data; renderContacts(); }
       } catch (err) {
@@ -862,17 +829,17 @@
           openPaywall(data.error);
           return;
         }
-
         if (!res.ok) throw new Error(data.error || 'Failed to summarise');
 
         doneRef.done = true; await timer;
         if (data.usage) {
           usageState = {
+            ...usageState,
             plan_tier: data.usage.plan_tier || usageState.plan_tier,
             checks_used: Number(data.usage.checks_used ?? usageState.checks_used),
             checks_limit: Number(data.usage.checks_limit ?? usageState.checks_limit)
           };
-          syncAccount();
+          syncUsageIndicators();
         }
         const p = data.parsed || data;
         renderResult(p, `Not saved — session only · Check ${usageState.checks_used} of ${usageState.checks_limit}`, 'para');
@@ -889,70 +856,136 @@
       ta?.addEventListener('input', updCount);
 
       document.getElementById('menu-btn')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        syncMenu();
+        e.stopPropagation(); syncMenu();
         const drop = document.getElementById('menu-drop');
         const isOpen = drop && !drop.classList.contains('hidden');
-        if (isOpen) { closeMenu(); } else {
-          drop?.classList.remove('hidden');
-          document.getElementById('menu-btn')?.setAttribute('aria-expanded', 'true');
-        }
+        if (isOpen) closeMenu(); else { drop?.classList.remove('hidden'); document.getElementById('menu-btn')?.setAttribute('aria-expanded', 'true'); }
       });
       document.addEventListener('click', (e) => {
         const drop = document.getElementById('menu-drop');
         const btn = document.getElementById('menu-btn');
-        if (drop && !drop.classList.contains('hidden') && !drop.contains(e.target) && !btn?.contains(e.target)) {
-          closeMenu();
-        }
+        if (drop && !drop.classList.contains('hidden') && !drop.contains(e.target) && !btn?.contains(e.target)) closeMenu();
       });
 
-      document.querySelectorAll('.nav-go').forEach((b) => {
-        b.addEventListener('click', () => {
-          const target = b.dataset.view;
-          if (target) navigateTo(target);
-        });
-      });
+      document.querySelectorAll('.nav-go').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view) navigateTo(b.dataset.view); }));
+      document.getElementById('brand-btn')?.addEventListener('click', () => navigateTo(user ? 'workspace' : 'welcome'));
 
-      document.querySelectorAll('.pick-plan').forEach((b) => {
-        b.addEventListener('click', () => openAuth('up', b.dataset.plan || 'free'));
-      });
-      document.getElementById('up-plan')?.addEventListener('change', syncSignupPlanUI);
-
-      document.getElementById('close-paywall')?.addEventListener('click', closePaywall);
+      document.getElementById('header-usage-btn')?.addEventListener('click', () => openPaywall('Upgrade to unlock more monthly document checks.'));
+      document.getElementById('ws-usage-pill')?.addEventListener('click', () => openPaywall('Upgrade to unlock more monthly document checks.'));
       document.getElementById('open-upgrade-btn')?.addEventListener('click', () => openPaywall('Choose a plan to unlock more monthly document checks.'));
+      document.getElementById('close-paywall')?.addEventListener('click', closePaywall);
+      document.querySelectorAll('.w-upgrade-btn').forEach((b) => b.addEventListener('click', () => openAuth('up')));
       document.querySelectorAll('.paywall-plan-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          const plan = btn.dataset.checkoutPlan;
-          const statusEl = document.getElementById('paywall-status');
           btn.disabled = true;
-          await startStripeCheckout(plan, statusEl);
+          await startStripeCheckout(btn.dataset.checkoutPlan, document.getElementById('paywall-status'));
           btn.disabled = false;
         });
       });
 
-      document.getElementById('brand-btn')?.addEventListener('click', () => navigateTo(user ? 'workspace' : 'welcome'));
+      // Manage billing (portal stub)
+      document.getElementById('open-portal-btn')?.addEventListener('click', async () => {
+        const msgEl = document.getElementById('acc-billing-msg');
+        try {
+          const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
+          const res = await fetch('/api/stripe/portal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ action: 'portal' })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (msgEl) { msgEl.textContent = data.message || data.error || 'Portal unavailable.'; msgEl.classList.remove('hidden'); }
+        } catch {
+          if (msgEl) { msgEl.textContent = 'Could not reach /api/stripe/portal.'; msgEl.classList.remove('hidden'); }
+        }
+      });
+
+      // Cancellation wall events
+      document.getElementById('open-cancel-btn')?.addEventListener('click', openCancelModal);
+      document.getElementById('close-cancel')?.addEventListener('click', closeCancelModal);
+      document.getElementById('cancel-keep-btn')?.addEventListener('click', closeCancelModal);
+      document.getElementById('cancel-back-1')?.addEventListener('click', () => {
+        document.getElementById('cancel-step-2')?.classList.add('hidden');
+        document.getElementById('cancel-step-1')?.classList.remove('hidden');
+      });
+      document.querySelectorAll('.cancel-reason-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          cancelReason = btn.dataset.reason || 'Other';
+          const title = document.getElementById('cancel-retention-title');
+          const body = document.getElementById('cancel-retention-body');
+          const pauseBtn = document.getElementById('cancel-pause-btn');
+          const fbWrap = document.getElementById('cancel-feedback-wrap');
+
+          pauseBtn?.classList.add('hidden');
+          fbWrap?.classList.add('hidden');
+
+          if (cancelReason === 'Not signing contracts right now') {
+            title.textContent = 'Need a break instead?';
+            body.textContent = 'We can pause your subscription later so you keep your account and contacts ready for your next contract.';
+            pauseBtn?.classList.remove('hidden');
+          } else if (cancelReason === 'Missing a feature') {
+            title.textContent = 'Tell us what is missing';
+            body.textContent = 'We ship updates every week—let us know what would make Double Check more useful.';
+            fbWrap?.classList.remove('hidden');
+          } else if (cancelReason === 'Too expensive') {
+            title.textContent = 'Lower-cost option';
+            body.textContent = 'If you only check contracts occasionally, the Base plan (£15.99/mo) is our lowest paid tier.';
+          } else {
+            title.textContent = 'Sorry to see you go';
+            body.textContent = 'Your feedback helps us improve Double Check.';
+            fbWrap?.classList.remove('hidden');
+          }
+
+          document.getElementById('cancel-step-1')?.classList.add('hidden');
+          document.getElementById('cancel-step-2')?.classList.remove('hidden');
+        });
+      });
+      document.getElementById('cancel-to-confirm')?.addEventListener('click', () => {
+        document.getElementById('cancel-step-2')?.classList.add('hidden');
+        document.getElementById('cancel-step-3')?.classList.remove('hidden');
+      });
+      document.getElementById('cancel-confirm-btn')?.addEventListener('click', async () => {
+        const msgEl = document.getElementById('cancel-status-msg');
+        const btn = document.getElementById('cancel-confirm-btn');
+        btn.disabled = true;
+        try {
+          const token = sb?.auth?.getSession ? (await sb.auth.getSession()).data?.session?.access_token : '';
+          const res = await fetch('/api/stripe/portal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              action: 'cancel',
+              reason: cancelReason,
+              feedback: document.getElementById('cancel-feedback')?.value.trim() || ''
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Could not cancel.');
+          usageState.subscription_status = 'canceled';
+          await syncAccount();
+          if (msgEl) { msgEl.textContent = data.message || 'Subscription canceled.'; msgEl.classList.remove('hidden'); }
+          setTimeout(closeCancelModal, 1200);
+        } catch (err) {
+          if (msgEl) { msgEl.textContent = err.message; msgEl.classList.remove('hidden'); }
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       document.getElementById('open-terms-from-signup')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+        e.preventDefault(); e.stopPropagation();
         returnToSignupModal = true;
         document.getElementById('auth-modal')?.classList.add('hidden');
         navigateTo('terms', { keepModalReturn: true });
       });
-
       document.getElementById('terms-back-btn')?.addEventListener('click', () => {
-        if (returnToSignupModal) {
-          returnToSignupModal = false;
-          navigateTo(user ? 'workspace' : 'welcome');
-          openAuth('up');
-        } else {
-          navigateTo(user ? 'workspace' : 'welcome');
-        }
+        if (returnToSignupModal) { returnToSignupModal = false; navigateTo(user ? 'workspace' : 'welcome'); openAuth('up'); }
+        else navigateTo(user ? 'workspace' : 'welcome');
       });
 
-      document.getElementById('w-signup')?.addEventListener('click', () => openAuth('up', 'free'));
+      document.getElementById('w-signup')?.addEventListener('click', () => openAuth('up'));
       document.getElementById('w-login')?.addEventListener('click', () => openAuth('in'));
-      document.getElementById('menu-signup')?.addEventListener('click', () => openAuth('up', 'free'));
+      document.getElementById('menu-signup')?.addEventListener('click', () => openAuth('up'));
       document.getElementById('menu-login')?.addEventListener('click', () => openAuth('in'));
       document.getElementById('close-auth')?.addEventListener('click', () => document.getElementById('auth-modal')?.classList.add('hidden'));
       document.getElementById('tab-in')?.addEventListener('click', () => setTab('in'));
@@ -1012,90 +1045,75 @@
       document.getElementById('contact-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!user || !sb) { openAuth('in'); return; }
-        const name = document.getElementById('c-name').value.trim();
-        const email = document.getElementById('c-email').value.trim();
-        const role = document.getElementById('c-role').value.trim();
-        const notes = document.getElementById('c-notes').value.trim();
-        try {
-          const { error } = await sb.from('contacts').insert({ user_id: user.id, name, email, role, notes });
-          if (error) return showBanner('contacts-msg', `Could not save contact: ${error.message}`, true);
-          e.target.reset();
-          showBanner('contacts-msg', 'Contact saved.', false);
-          await loadContacts();
-        } catch (err) {
-          showBanner('contacts-msg', `Could not save contact: ${err.message}`, true);
-        }
+        const { error } = await sb.from('contacts').insert({
+          user_id: user.id,
+          name: document.getElementById('c-name').value.trim(),
+          email: document.getElementById('c-email').value.trim(),
+          role: document.getElementById('c-role').value.trim(),
+          notes: document.getElementById('c-notes').value.trim()
+        });
+        if (error) return showBanner('contacts-msg', `Could not save contact: ${error.message}`, true);
+        e.target.reset();
+        showBanner('contacts-msg', 'Contact saved.', false);
+        await loadContacts();
       });
 
       document.getElementById('login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!sb?.auth) return setMsg('Auth unavailable. Refresh the page.', true);
-        try {
-          const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('in-email').value.trim(), password: document.getElementById('in-pass').value });
-          if (error) return setMsg(error.message, true);
-          user = data.user; syncMenu(); await syncAccount(); await loadContacts();
-          document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
-        } catch (err) { setMsg(err.message || 'Load failed. Check your connection.', true); }
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: document.getElementById('in-email').value.trim(),
+          password: document.getElementById('in-pass').value
+        });
+        if (error) return setMsg(error.message, true);
+        user = data.user; syncMenu(); await syncAccount(); await loadContacts();
+        document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
       });
 
       document.getElementById('signup-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!sb?.auth) return setMsg('Auth unavailable. Refresh the page.', true);
-        const selectedPlan = document.getElementById('up-plan')?.value || 'free';
-        try {
-          const { data, error } = await sb.auth.signUp({
-            email: document.getElementById('up-email').value.trim(),
-            password: document.getElementById('up-pass').value,
-            options: { data: { selected_plan: selectedPlan } }
-          });
-          if (error) return setMsg(error.message, true);
-          if (selectedPlan === 'base' || selectedPlan === 'pro' || selectedPlan === 'team') {
-            const redirected = await startStripeCheckout(selectedPlan);
-            if (redirected) return;
-          }
-          if (data.session && data.user) {
-            user = data.user; syncMenu(); await syncAccount(); await loadContacts();
-            document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
-          } else { setMsg('Check your email to confirm, then log in.', false); }
-        } catch (err) { setMsg(err.message || 'Sign up failed. Check your connection.', true); }
+        const { data, error } = await sb.auth.signUp({
+          email: document.getElementById('up-email').value.trim(),
+          password: document.getElementById('up-pass').value
+        });
+        if (error) return setMsg(error.message, true);
+        if (data.session && data.user) {
+          user = data.user; syncMenu(); await syncAccount(); await loadContacts();
+          document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace');
+        } else {
+          setMsg('Check your email to confirm, then log in.', false);
+        }
       });
 
       document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('fg-email').value.trim();
-        try {
-          const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
-          const d = await res.json().catch(() => ({}));
-          if (!res.ok) return setMsg(d.error || 'Failed to send code.', true);
-          resetEmail = email; document.getElementById('forgot-step2').classList.remove('hidden'); setMsg(d.message || 'Code sent.', false);
-        } catch {
-          setMsg('Network error sending reset code.', true);
-        }
+        const res = await fetch('/api/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) return setMsg(d.error || 'Failed to send code.', true);
+        resetEmail = email; document.getElementById('forgot-step2').classList.remove('hidden'); setMsg(d.message || 'Code sent.', false);
       });
 
       document.getElementById('fg-verify')?.addEventListener('click', async () => {
         const email = resetEmail || document.getElementById('fg-email').value.trim();
         const token = document.getElementById('fg-code').value.trim();
         const password = document.getElementById('fg-newpass').value;
-        try {
-          const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
-          if (vErr) return setMsg(vErr.message, true);
-          const { error: uErr } = await sb.auth.updateUser({ password });
-          if (uErr) return setMsg(uErr.message, true);
-          user = (await sb.auth.getUser()).data?.user || user;
-          syncMenu(); await syncAccount(); await loadContacts();
-          setMsg('Password updated.', false);
-          setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace'); }, 700);
-        } catch (err) {
-          setMsg(err.message || 'Could not update password.', true);
-        }
+        const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
+        if (vErr) return setMsg(vErr.message, true);
+        const { error: uErr } = await sb.auth.updateUser({ password });
+        if (uErr) return setMsg(uErr.message, true);
+        user = (await sb.auth.getUser()).data?.user || user;
+        syncMenu(); await syncAccount(); await loadContacts();
+        setMsg('Password updated.', false);
+        setTimeout(() => { document.getElementById('auth-modal').classList.add('hidden'); navigateTo('workspace'); }, 700);
       });
 
       const doLogout = async () => {
         closeMenu();
         await sb?.auth?.signOut();
         user = null; contacts = []; currentRes = null;
-        usageState = { plan_tier: 'free', checks_used: 0, checks_limit: 3 };
+        usageState = { plan_tier: 'free', checks_used: 0, checks_limit: 3, subscription_status: 'trialing' };
         syncMenu(); renderContacts(); await syncAccount();
         navigateTo('welcome');
       };
@@ -1103,9 +1121,7 @@
       document.getElementById('acc-logout')?.addEventListener('click', doLogout);
 
       if (sb?.auth) {
-        try {
-          user = (await sb.auth.getSession()).data?.session?.user || null;
-        } catch {}
+        try { user = (await sb.auth.getSession()).data?.session?.user || null; } catch {}
         syncMenu(); await syncAccount();
         if (user) { await loadContacts(); navigateTo('workspace'); }
         else { renderContacts(); navigateTo('welcome'); }
