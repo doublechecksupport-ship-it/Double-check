@@ -14,12 +14,12 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid plan tier.' });
   }
 
-  // TODO: Replace with stripe.checkout.sessions.create(...) when live keys are ready
+  // TODO: Replace with stripe.checkout.sessions.create(...) when live keys & domain are ready
   return res.status(501).json({
     stubbed: true,
     plan,
     config: PLAN_CONFIG[plan],
     url: null,
-    message: `Checkout stubbed for ${PLAN_CONFIG[plan].label} (£${PLAN_CONFIG[plan].priceGbp}/mo). Connect Stripe keys to enable live checkout.`
+    message: `Billing is not live yet. ${PLAN_CONFIG[plan].label} (£${PLAN_CONFIG[plan].priceGbp}/mo) will redirect to Stripe Checkout once keys are connected.`
   });
 }
