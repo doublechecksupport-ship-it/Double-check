@@ -75,14 +75,15 @@ export default async function handler(req, res) {
     const token = authHeader.split(' ')[1];
     const supabaseUrl = process.env.SUPABASE_URL || 'https://jxdnesvlwvmdbfwjzfga.supabase.co';
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || 'sb_publishable_t3ivgTlGaqQK2T6WhXKB3Q_WvMZW0zr';
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-    const supabaseHeaders = {
+    const userHeaders = {
       apikey: supabaseAnonKey,
       Authorization: `Bearer ${token}`
     };
 
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: supabaseHeaders
+      headers: userHeaders
     });
 
     if (!userRes.ok) {
@@ -105,30 +106,44 @@ export default async function handler(req, res) {
       });
     }
 
-    const [profileRes, summariesRes] = await Promise.all([
-      fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=*`, {
-        headers: supabaseHeaders
-      }),
-      fetch(`${supabaseUrl}/rest/v1/summaries?user_id=eq.${user.id}&select=id`, {
-        headers: supabaseHeaders
-      })
-    ]);
-
-    const profiles = profileRes.ok ? await profileRes.json() : [];
-    const profile = Array.isArray(profiles) ? profiles[0] : null;
-
-    if (summariesRes.ok) {
-      const summaries = await summariesRes.json();
-      if (Array.isArray(summaries)) {
-        const planName = String(profile?.plan || profile?.tier || 'basic').toLowerCase();
-        const maxBoxes = Number(profile?.box_limit) || (planName.includes('team') || planName.includes('pro') ? 8 : 4);
-
-        if (summaries.length >= maxBoxes) {
-          return res.status(403).json({
-            error: `You have reached your ${maxBoxes}-box storage limit. Delete an existing summary or upgrade your plan to generate more.`
-          });
+    // Use service role key for reading/updating usage when configured; otherwise fall back to the user token
+    const dbHeaders = supabaseServiceKey
+      ? {
+          apikey: supabaseServiceKey,
+          Authorization: `Bearer ${supabaseServiceKey}`,
+          'Content-Type': 'application/json'
         }
-      }
+      : {
+          ...userHeaders,
+          'Content-Type': 'application/json'
+        };
+
+    const profileRes = await fetch(
+      `${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}&select=plan_tier,checks_used,checks_limit,subscription_status`,
+      { headers: dbHeaders }
+    );
+
+    if (!profileRes.ok) {
+      return res.status(500).json({ error: 'Could not load account usage limits.' });
+    }
+
+    const profiles = await profileRes.json();
+    const profile = Array.isArray(profiles) ? profiles[0] : null;
+    const planTier = String(profile?.plan_tier || 'free').toLowerCase();
+    const checksUsed = Number(profile?.checks_used ?? 0);
+    const checksLimit = Number(profile?.checks_limit ?? 3);
+
+    if (checksUsed >= checksLimit) {
+      return res.status(402).json({
+        code: 'PAYWALL_LIMIT_REACHED',
+        error:
+          planTier === 'free'
+            ? 'You have used all 3 free trial document checks. Upgrade to continue.'
+            : 'You have reached your plan check limit. Upgrade to continue.',
+        plan_tier: planTier,
+        checks_used: checksUsed,
+        checks_limit: checksLimit
+      });
     }
 
     const groqApiKey = process.env.GROQ_API_KEY;
@@ -212,7 +227,29 @@ export default async function handler(req, res) {
       boxes
     };
 
-    return res.status(200).json({ parsed });
+    // Increment checks_used ONLY after a successful AI check
+    const nextUsed = checksUsed + 1;
+    const updateRes = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${user.id}`, {
+      method: 'PATCH',
+      headers: {
+        ...dbHeaders,
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify({ checks_used: nextUsed })
+    });
+
+    if (!updateRes.ok) {
+      console.error('Failed to increment checks_used:', await updateRes.text());
+    }
+
+    return res.status(200).json({
+      parsed,
+      usage: {
+        plan_tier: planTier,
+        checks_used: nextUsed,
+        checks_limit: checksLimit
+      }
+    });
 
   } catch (err) {
     console.error('Summarise API Error:', err);
